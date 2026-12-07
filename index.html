@@ -18,41 +18,106 @@
         #map { width: 100%; height: 100%; background-color: #ffffff !important; }
 
         .toolbox {
-            position: absolute; top: 20px; right: 20px; z-index: 1000;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px; border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 300px; border: 1px solid #e2e8f0;
-            backdrop-filter: blur(5px);
-            max-height: 90vh; overflow-y: auto;
+            position: absolute; top: 15px; right: 15px; z-index: 1000;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 16px; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            width: 330px; border: 1px solid #e2e8f0;
+            backdrop-filter: blur(6px);
+            max-height: 92vh; overflow-y: auto;
+            box-sizing: border-box;
         }
-        .toolbox h2 { font-size: 16px; color: #1e3a8a; margin: 0 0 16px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-        
-        .tool-group { margin-bottom: 16px; }
-        .tool-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
-        .tool-group select, .tool-group input[type="color"], .tool-group input[type="file"] {
-            width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;
-            font-size: 12px; outline: none; cursor: pointer; background: white; box-sizing: border-box;
+        .toolbox h2 {
+            font-size: 15px; color: #1e3a8a; margin: 0 0 12px 0; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;
         }
-        
-        #borderColorPickerGroup { margin-top: 10px; }
+        .section-title {
+            font-size: 11px; font-weight: 700; color: #1e40af; text-transform: uppercase;
+            letter-spacing: 0.4px; margin: 12px 0 8px 0;
+        }
+        .tool-group { margin-bottom: 12px; }
+        .tool-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+        .tool-group select, .tool-group input[type="color"], .tool-group textarea, .tool-group input[type="text"] {
+            width: 100%; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
+            font-size: 12px; outline: none; background: white; box-sizing: border-box;
+            font-family: inherit;
+        }
+        .tool-group textarea {
+            resize: vertical; min-height: 74px; line-height: 1.45;
+        }
+        .tool-group textarea:focus, .tool-group input[type="text"]:focus, .tool-group select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+        }
 
-        .excel-upload-wrapper {
-            background: #f1f5f9; border: 1px dashed #94a3b8; padding: 12px; border-radius: 8px; text-align: center;
+        /* Multi-select Dropdown */
+        .ms-container { position: relative; }
+        .ms-trigger {
+            width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+            background: white; font-size: 12px; color: #1e293b; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            box-sizing: border-box; user-select: none;
         }
-        .excel-upload-wrapper label { cursor: pointer; margin: 0; color: #2563eb; font-weight: bold; }
-        .excel-upload-wrapper input[type="file"] { display: none; }
-        .excel-note { font-size: 10px; color: #64748b; margin-top: 6px; line-height: 1.4; }
-
-        .unmatched-report {
-            display: none; margin-top: 10px; padding: 10px;
-            background-color: #fef2f2; border: 1px solid #fca5a5;
-            border-radius: 6px; font-size: 11px; color: #b91c1c;
-            max-height: 150px; overflow-y: auto;
+        .ms-trigger:hover { border-color: #94a3b8; }
+        .ms-trigger span.ms-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 245px; }
+        .ms-panel {
+            display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: white; border: 1px solid #cbd5e1; border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12); z-index: 2000; padding: 8px;
         }
-        .unmatched-report ul { margin: 6px 0 0 0; padding-left: 20px; }
-        .unmatched-report li { margin-bottom: 4px; line-height: 1.4; }
+        .ms-panel.open { display: block; }
+        .ms-search {
+            width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px;
+            font-size: 12px; margin-bottom: 6px; box-sizing: border-box;
+        }
+        .ms-actions { display: flex; gap: 6px; margin-bottom: 6px; }
+        .ms-actions button {
+            flex: 1; padding: 4px 6px; font-size: 11px; border: 1px solid #cbd5e1;
+            background: #f8fafc; border-radius: 4px; cursor: pointer; font-weight: 600; color: #334155;
+        }
+        .ms-actions button:hover { background: #e2e8f0; }
+        .ms-list { max-height: 170px; overflow-y: auto; border-top: 1px solid #f1f5f9; padding-top: 4px; }
+        .ms-item {
+            display: flex; align-items: center; gap: 7px; padding: 4px 4px;
+            font-size: 12px; color: #334155; cursor: pointer; border-radius: 4px;
+        }
+        .ms-item:hover { background: #f1f5f9; }
+        .ms-item input[type="checkbox"] { margin: 0; cursor: pointer; width: auto; }
 
+        /* 4 nút tải Excel */
+        .dl-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+        }
+        .dl-btn {
+            padding: 7px 6px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+            border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+            text-align: center; transition: 0.15s; line-height: 1.3;
+        }
+        .dl-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+
+        /* Thanh chọn màu ngang */
+        .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .color-row input[type="color"] { height: 32px; padding: 2px; cursor: pointer; }
+
+        /* Nút chọn chế độ ghim / tô màu */
+        .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 10px; }
+        .mode-btn {
+            padding: 7px 4px; border: 1px solid #cbd5e1; background: #f8fafc;
+            border-radius: 6px; font-size: 11px; font-weight: 600; color: #334155;
+            cursor: pointer; transition: 0.15s; text-align: center;
+        }
+        .mode-btn:hover { background: #e2e8f0; }
+        .mode-btn.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+
+        .helper-note { font-size: 10.5px; color: #64748b; margin-top: 4px; line-height: 1.4; }
+        .status-badge {
+            display: none; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+            font-size: 11px; line-height: 1.4; max-height: 90px; overflow-y: auto;
+        }
+        .status-badge.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .status-badge.warn { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+
+        /* Nút Xuất ảnh */
         .export-btn {
             width: 100%; padding: 10px; color: white; border: none; 
             border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;
@@ -60,11 +125,14 @@
         }
         .export-btn.green { background: #10b981; }
         .export-btn.green:hover { background: #059669; }
-        
-        .export-btn.blue { background: #3b82f6; margin-top: 8px; }
-        .export-btn.blue:hover { background: #2563eb; }
+        .small-clear-btn {
+            margin-top: 4px; padding: 4px 8px; font-size: 11px; background: #f1f5f9;
+            border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; color: #475569;
+        }
+        .small-clear-btn:hover { background: #e2e8f0; }
 
-        .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        /* Công tắc */
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
         .toggle-row span { font-size: 12px; font-weight: 600; color: #334155; }
         .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -73,16 +141,17 @@
         input:checked + .slider { background-color: #2563eb; }
         input:checked + .slider:before { transform: translateX(14px); }
 
+        /* Custom Markers */
         .kc-pin {
             background: white; border: 2.5px solid #0047ab; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-size: 11px; font-weight: 800; color: #0047ab;
+            font-size: 10px; font-weight: 800; color: #0047ab;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             width: 100%; height: 100%; box-sizing: border-box;
         }
         .npp-pin {
             display: flex; align-items: center; justify-content: center;
-            font-size: 26px; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.4));
+            font-size: 24px; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.4));
             width: 100%; height: 100%;
         }
         .delete-btn {
@@ -100,7 +169,8 @@
             white-space: nowrap;
         }
 
-        #loader { display: none; font-size: 12px; color: #ea580c; font-weight: bold; margin-top: 10px; text-align: center; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 12px 0; }
+        #loader { display: none; font-size: 12px; color: #ea580c; font-weight: bold; margin-top: 8px; text-align: center; }
     </style>
 </head>
 <body>
@@ -109,71 +179,116 @@
 
     <div class="toolbox">
         <h2>Công cụ Bản đồ</h2>
-        
+
+        <!-- 1. LỚP BẢN ĐỒ & LỌC ĐA CHỌN -->
         <div class="tool-group">
             <label>Lớp ranh giới bản đồ</label>
             <select id="layerSelect">
                 <option value="prov34">Cấp Tỉnh / TP (Mới - 34 tỉnh)</option>
-                <option value="commune34">Cấp Xã / Phường theo Tỉnh (Mới)</option>
+                <option value="commune34">Cấp Phường / Xã (Mới - 34 tỉnh)</option>
                 <option value="prov">Cấp Tỉnh / TP (Cũ - 63 tỉnh)</option>
-                <option value="dist">Cấp Quận / Huyện (Cũ)</option>
+                <option value="dist">Cấp Quận / Huyện (Cũ - 63 tỉnh)</option>
             </select>
         </div>
 
         <div class="tool-group">
-            <label id="provinceFilterLabel">Lọc hiển thị theo Tỉnh / Thành Phố</label>
-            <select id="provinceFilter">
-                <option value="ALL">-- Hiển thị tất cả --</option>
-            </select>
-        </div>
-
-        <div class="tool-group">
-            <label>Công cụ tương tác (Thủ công)</label>
-            <select id="actionSelect">
-                <option value="color">🖌️ Tô màu vùng & Ranh giới</option>
-                <option value="kc">📍 Ghim Key Customer</option>
-                <option value="npp">⭐ Ghim Distributor (NPP)</option>
-            </select>
-        </div>
-
-        <div class="tool-group" id="colorPickerGroup">
-            <label>Chọn màu (Tô vùng)</label>
-            <input type="color" id="fillColor" value="#3b82f6">
-        </div>
-        
-        <div class="tool-group" id="borderColorPickerGroup">
-            <label>Chọn màu (Đường ranh giới)</label>
-            <input type="color" id="borderColorInput" value="#64748b">
-        </div>
-
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;">
-
-        <div class="tool-group">
-            <label>Tô màu Tự Động bằng Excel</label>
-            <div class="excel-upload-wrapper">
-                <label for="excelFile">Tải lên file Excel (.xlsx)</label>
-                <input type="file" id="excelFile" accept=".xlsx, .xls, .csv">
-                <div class="excel-note">
-                    Cột C: Tỉnh/TP/Huyện/Xã | Cột D: Loại<br>
-                    (Distributor -> #002561 | Key customer -> #ea7f1a)
+            <label id="provMultiLabel">Chọn nhiều Tỉnh / Thành Phố</label>
+            <div class="ms-container" id="provMultiSelect">
+                <div class="ms-trigger" onclick="toggleMultiPanel('prov')">
+                    <span class="ms-text" id="provMsText">-- Tất cả --</span>
+                    <span>▾</span>
+                </div>
+                <div class="ms-panel" id="provMsPanel">
+                    <input type="text" class="ms-search" id="provMsSearch" placeholder="Tìm nhanh tỉnh/TP...">
+                    <div class="ms-actions">
+                        <button type="button" onclick="selectAllMulti('prov', true)">Chọn tất cả</button>
+                        <button type="button" onclick="selectAllMulti('prov', false)">Bỏ chọn</button>
+                    </div>
+                    <div class="ms-list" id="provMsList"></div>
                 </div>
             </div>
-            
-            <button class="export-btn blue" id="downloadNamesBtn" title="Tải file Excel chứa danh sách các tên vùng khớp 100% với bản đồ đang mở">
-                📥 Tải File Tên Chuẩn (Excel)
-            </button>
-
-            <div id="unmatchedReport" class="unmatched-report"></div>
         </div>
 
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;">
+        <div class="tool-group" id="subMultiGroup" style="display:none;">
+            <label id="subMultiLabel">Chọn nhiều Quận / Huyện / Phường / Xã</label>
+            <div class="ms-container" id="subMultiSelect">
+                <div class="ms-trigger" onclick="toggleMultiPanel('sub')">
+                    <span class="ms-text" id="subMsText">-- Tất cả --</span>
+                    <span>▾</span>
+                </div>
+                <div class="ms-panel" id="subMsPanel">
+                    <input type="text" class="ms-search" id="subMsSearch" placeholder="Tìm nhanh quận/huyện/xã...">
+                    <div class="ms-actions">
+                        <button type="button" onclick="selectAllMulti('sub', true)">Chọn tất cả</button>
+                        <button type="button" onclick="selectAllMulti('sub', false)">Bỏ chọn</button>
+                    </div>
+                    <div class="ms-list" id="subMsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 2. 4 NÚT TẢI DANH SÁCH TÊN CHUẨN -->
+        <div class="section-title">📥 Tải File Danh Sách Tên Chuẩn (Excel)</div>
+        <div class="dl-grid">
+            <button class="dl-btn" id="dlProv34Btn">Tỉnh/TP Mới<br>(34 tỉnh)</button>
+            <button class="dl-btn" id="dlCommune34Btn">Phường/Xã Mới<br>(34 tỉnh)</button>
+            <button class="dl-btn" id="dlProv63Btn">Tỉnh/TP Cũ<br>(63 tỉnh)</button>
+            <button class="dl-btn" id="dlDist63Btn">Quận/Huyện Cũ<br>(63 tỉnh)</button>
+        </div>
+
+        <hr>
+
+        <!-- 3. TÔ MÀU LIVE BẰNG COPY/DÁN HOẶC GÕ -->
+        <div class="section-title">🖌️ Tô Màu Vùng Tự Động (Live)</div>
+        <div class="color-row">
+            <div>
+                <label style="font-size:11px;font-weight:600;color:#475569;display:block;margin-bottom:4px;">Màu tô vùng</label>
+                <input type="color" id="fillColor" value="#3b82f6">
+            </div>
+            <div>
+                <label style="font-size:11px;font-weight:600;color:#475569;display:block;margin-bottom:4px;">Màu ranh giới</label>
+                <input type="color" id="borderColorInput" value="#64748b">
+            </div>
+        </div>
 
         <div class="tool-group">
-            <label>Xuất bản đồ thành hình ảnh</label>
-            <button class="export-btn green" id="exportBtn">📸 Xuất ảnh Siêu Nét (5x Ultra-HD)</button>
+            <label>Copy dán cột tên hoặc gõ trực tiếp (mỗi dòng 1 tên)</label>
+            <textarea id="liveColorInput" placeholder="Ví dụ:&#10;Hà Nội&#10;Đà Nẵng&#10;TP. Hồ Chí Minh"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="helper-note">Tự động tô ngay khi dán/gõ</span>
+                <button type="button" class="small-clear-btn" id="clearColorsBtn">Xóa màu</button>
+            </div>
+            <div id="liveColorStatus" class="status-badge"></div>
         </div>
 
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;">
+        <hr>
+
+        <!-- 4. GHIM NPP & KEY CUSTOMER (THỦ CÔNG + TỰ ĐỘNG) -->
+        <div class="section-title">📍 Ghim Key Customer & NPP</div>
+        <div class="mode-grid">
+            <button type="button" class="mode-btn active" data-mode="color" onclick="setInteractionMode('color')">🖌️ Tô tay</button>
+            <button type="button" class="mode-btn" data-mode="kc" onclick="setInteractionMode('kc')">📍 Ghim KC</button>
+            <button type="button" class="mode-btn" data-mode="npp" onclick="setInteractionMode('npp')">⭐ Ghim NPP</button>
+        </div>
+
+        <div class="tool-group">
+            <label>Tự động ghim vào giữa khu vực</label>
+            <textarea id="autoPinInput" placeholder="Cú pháp: Tên khu vực + dấu cách + key/dis&#10;Ví dụ:&#10;Hà Nội key&#10;Đà Nẵng dis&#10;Hồ Chí Minh key 15"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="helper-note">key = Key Customer | dis = NPP (⭐)</span>
+                <button type="button" class="small-clear-btn" id="clearPinsBtn">Xóa ghim</button>
+            </div>
+            <div id="autoPinStatus" class="status-badge"></div>
+        </div>
+
+        <hr>
+
+        <!-- 5. XUẤT ẢNH & HIỆN NHÃN -->
+        <div class="tool-group">
+            <button class="export-btn green" id="exportBtn">📸 Xuất ảnh Siêu Nét (5x Ultra-HD)</button>
+        </div>
 
         <div class="toggle-row">
             <span>Hiện nhãn Tỉnh/TP</span>
@@ -229,7 +344,6 @@
             { slug: 'vinh-long', name: 'Vĩnh Long' }
         ];
 
-        // Bảng ánh xạ 63 tỉnh cũ -> 34 tỉnh mới (chuẩn hóa không dấu)
         const MERGE_MAP_63_TO_34 = {
             'angiang': 'An Giang', 'kiengiang': 'An Giang',
             'bacninh': 'Bắc Ninh', 'bacgiang': 'Bắc Ninh',
@@ -267,54 +381,151 @@
             'vinhlong': 'Vĩnh Long', 'bentre': 'Vĩnh Long', 'travinh': 'Vĩnh Long'
         };
 
-        const map = L.map('map', { 
-            zoomControl: false, 
+        const map = L.map('map', {
+            zoomControl: false,
             preferCanvas: true,
-            zoomSnap: 0.25,  
-            zoomDelta: 0.25  
+            zoomSnap: 0.25,
+            zoomDelta: 0.25
         }).setView([16.047, 105.804], 6);
-        
+
         L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
+        // DOM elements
         const layerSelect = document.getElementById('layerSelect');
-        const provinceFilter = document.getElementById('provinceFilter');
-        const provinceFilterLabel = document.getElementById('provinceFilterLabel');
-        const actionSelect = document.getElementById('actionSelect');
-        const colorPickerGroup = document.getElementById('colorPickerGroup');
-        const borderColorPickerGroup = document.getElementById('borderColorPickerGroup');
         const fillColor = document.getElementById('fillColor');
         const borderColorInput = document.getElementById('borderColorInput');
+        const liveColorInput = document.getElementById('liveColorInput');
+        const liveColorStatus = document.getElementById('liveColorStatus');
+        const autoPinInput = document.getElementById('autoPinInput');
+        const autoPinStatus = document.getElementById('autoPinStatus');
         const toggleLabelProv = document.getElementById('toggleLabelProv');
         const toggleLabelDist = document.getElementById('toggleLabelDist');
-        const excelFile = document.getElementById('excelFile');
-        const unmatchedReport = document.getElementById('unmatchedReport');
         const exportBtn = document.getElementById('exportBtn');
-        const downloadNamesBtn = document.getElementById('downloadNamesBtn');
         const loader = document.getElementById('loader');
 
+        // State
         let currentGeoLayer = null;
-        let cachedProv34GeoJSON = null;
-        let markersLayer = L.layerGroup().addTo(map); 
-
+        let manualMarkersLayer = L.layerGroup().addTo(map);
+        let autoMarkersLayer = L.layerGroup().addTo(map);
+        let currentMode = 'color'; // 'color' | 'kc' | 'npp'
         let currentFillColor = fillColor.value;
         let currentBorderColor = borderColorInput.value;
 
-        fillColor.addEventListener('input', (e) => { currentFillColor = e.target.value; });
+        let cachedProv34GeoJSON = null;
+        let cachedCommuneBySlug = {};
+        let cachedGadmDist = null;
+
+        // Multi-select state
+        const msState = {
+            prov: { items: [], selected: new Set() },
+            sub: { items: [], selected: new Set() }
+        };
+
+        // Đóng dropdown khi click ra ngoài
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#provMultiSelect')) document.getElementById('provMsPanel').classList.remove('open');
+            if (!e.target.closest('#subMultiSelect')) document.getElementById('subMsPanel').classList.remove('open');
+        });
+
+        window.toggleMultiPanel = function(type) {
+            const panel = document.getElementById(type + 'MsPanel');
+            const other = document.getElementById((type === 'prov' ? 'sub' : 'prov') + 'MsPanel');
+            other.classList.remove('open');
+            panel.classList.toggle('open');
+        };
+
+        function renderMultiList(type) {
+            const listEl = document.getElementById(type + 'MsList');
+            const searchVal = document.getElementById(type + 'MsSearch').value.trim().toLowerCase();
+            const searchNorm = getMatchKey(searchVal);
+            listEl.innerHTML = '';
+
+            msState[type].items.forEach(item => {
+                if (searchVal && !item.label.toLowerCase().includes(searchVal) && !getMatchKey(item.label).includes(searchNorm)) {
+                    return;
+                }
+                const row = document.createElement('label');
+                row.className = 'ms-item';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = msState[type].selected.has(item.value);
+                cb.addEventListener('change', () => {
+                    if (cb.checked) msState[type].selected.add(item.value);
+                    else msState[type].selected.delete(item.value);
+                    updateMultiTriggerText(type);
+                    onMultiFilterChange(type);
+                });
+                const span = document.createElement('span');
+                span.textContent = item.label;
+                row.appendChild(cb);
+                row.appendChild(span);
+                listEl.appendChild(row);
+            });
+            updateMultiTriggerText(type);
+        }
+
+        function updateMultiTriggerText(type) {
+            const textEl = document.getElementById(type + 'MsText');
+            const total = msState[type].items.length;
+            const sel = msState[type].selected;
+            if (sel.size === 0 || (sel.size === total && layerSelect.value !== 'commune34')) {
+                textEl.textContent = sel.size === 0 ? '-- Chọn (đang hiện tất cả) --' : `-- Tất cả (${total}) --`;
+            } else if (sel.size === 1) {
+                const firstVal = Array.from(sel)[0];
+                const found = msState[type].items.find(i => i.value === firstVal);
+                textEl.textContent = found ? found.label : firstVal;
+            } else {
+                textEl.textContent = `Đã chọn ${sel.size} mục`;
+            }
+        }
+
+        window.selectAllMulti = function(type, selectAll) {
+            const searchVal = document.getElementById(type + 'MsSearch').value.trim().toLowerCase();
+            const searchNorm = getMatchKey(searchVal);
+            msState[type].items.forEach(item => {
+                const match = !searchVal || item.label.toLowerCase().includes(searchVal) || getMatchKey(item.label).includes(searchNorm);
+                if (!match) return;
+                if (selectAll) msState[type].selected.add(item.value);
+                else msState[type].selected.delete(item.value);
+            });
+            renderMultiList(type);
+            onMultiFilterChange(type);
+        };
+
+        document.getElementById('provMsSearch').addEventListener('input', () => renderMultiList('prov'));
+        document.getElementById('subMsSearch').addEventListener('input', () => renderMultiList('sub'));
+
+        window.setInteractionMode = function(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+        };
+
+        // Màu sắc live
+        fillColor.addEventListener('input', (e) => {
+            currentFillColor = e.target.value;
+            applyLiveColoring();
+        });
         borderColorInput.addEventListener('input', (e) => {
             currentBorderColor = e.target.value;
             updateMapBorderColors();
         });
 
-        actionSelect.addEventListener('change', (e) => {
-            const display = e.target.value === 'color' ? 'block' : 'none';
-            colorPickerGroup.style.display = display;
-            borderColorPickerGroup.style.display = display;
-        });
+        // Chuẩn hóa chuỗi để so khớp tên vùng
+        function getMatchKey(str) {
+            if (!str) return "";
+            let n = str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+            n = n.replace(/^(tinh|thanh pho|tp\.?|quan|huyen|thi xa|xa|phuong|thi tran)\s+/, "");
+            if (n.includes("ho chi minh") || n === "hcm") n = "hochiminh";
+            if (n.includes("ba ria") && n.includes("vung tau")) n = "bariavungtau";
+            if (n.includes("thua thien hue")) n = "hue";
+            return n.replace(/[^a-z0-9]/g, "");
+        }
 
-        // Giải mã chuẩn tọa độ Highcharts (hc-transform + UTM Zone 48N) về WGS84 [lng, lat]
+        // Giải mã tọa độ Highcharts về WGS84
         function convertHighchartsGeoJSON(geojson) {
             if (!geojson || !geojson.features || !geojson['hc-transform']) return geojson;
-
             const t = geojson['hc-transform'].default || Object.values(geojson['hc-transform'])[0];
             if (!t || !t.crs) return geojson;
 
@@ -349,10 +560,9 @@
             };
         }
 
-        // Gộp 63 tỉnh cũ thành 34 tỉnh mới bằng Turf.js (làm sạch tọa độ & xóa ranh giới nội bộ)
+        // Gộp 63 tỉnh cũ thành 34 tỉnh mới (làm sạch tọa độ & xóa viền nội bộ)
         function merge63To34Provinces(geojson) {
             const groups = {};
-
             geojson.features.forEach(f => {
                 const p = f.properties || {};
                 const rawName = p.name || p['woe-name'] || p['alt-name'] || '';
@@ -371,26 +581,15 @@
                     const nextFeat = turf.cleanCoords(list[i]);
                     try {
                         const res = turf.union(merged, nextFeat);
-                        if (res) {
-                            merged = res;
-                            continue;
-                        }
+                        if (res) { merged = res; continue; }
                     } catch (e) {
-                        // Thử lại với buffer cực nhỏ (0.001 km) để vá các khe hở/đỉnh tự cắt
                         try {
                             const b1 = turf.buffer(merged, 0.001, { units: 'kilometers' });
                             const b2 = turf.buffer(nextFeat, 0.001, { units: 'kilometers' });
                             const res = turf.union(b1, b2);
-                            if (res) {
-                                merged = res;
-                                continue;
-                            }
-                        } catch (e2) {
-                            console.warn('Không thể union hình học cho:', provName, e2);
-                        }
+                            if (res) { merged = res; continue; }
+                        } catch (e2) {}
                     }
-
-                    // Fallback cuối cùng nếu vẫn lỗi
                     const polysA = merged.geometry.type === 'Polygon' ? [merged.geometry.coordinates] : merged.geometry.coordinates;
                     const polysB = nextFeat.geometry.type === 'Polygon' ? [nextFeat.geometry.coordinates] : nextFeat.geometry.coordinates;
                     merged = {
@@ -407,222 +606,8 @@
                 });
             });
 
-            console.log(`Đã gộp thành công: ${mergedFeatures.length} tỉnh/TP`);
             return { type: 'FeatureCollection', features: mergedFeatures };
         }
-
-        function extractRegionName(feature, level) {
-            const p = feature && feature.properties ? feature.properties : {};
-            let name = "";
-
-            if (level === 'prov') {
-                name = p.GID_0 || p.COUNTRY || p.name || "";
-            } else if (level === 'dist') {
-                name = p.NAME_1 || p.NAME_2 || p.name || "";
-            } else if (level === 'prov34') {
-                name = p.name || p.ten_tinh || "";
-            } else if (level === 'commune34') {
-                name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || "";
-            }
-
-            if (!name) {
-                for (const key of Object.keys(p)) {
-                    const val = p[key];
-                    if (typeof val === 'string' && val.trim() && !/^(VN|vn|hc-|gid|id)/i.test(key)) {
-                        name = val;
-                        break;
-                    }
-                }
-            }
-
-            name = String(name).trim();
-            if (name === "NA" || name === "NaN" || name === "null" || name === "undefined") return "";
-            return name;
-        }
-
-        function getProvNameForFilter(feature, level) {
-            const p = feature && feature.properties ? feature.properties : {};
-            if (level === 'prov') {
-                return (p.GID_0 || p.COUNTRY || p.name || p.NAME_1 || "").trim();
-            } else if (level === 'dist') {
-                return (p.COUNTRY || p.GID_0 || p.NAME_1 || "").trim();
-            } else if (level === 'prov34') {
-                return extractRegionName(feature, 'prov34');
-            }
-            return "";
-        }
-
-        function populateProvinceFilter() {
-            const level = layerSelect.value;
-
-            if (level === 'commune34') {
-                provinceFilterLabel.innerText = 'Chọn Tỉnh / TP để xem cấp Xã / Phường';
-                let currentVal = provinceFilter.value;
-                provinceFilter.innerHTML = '';
-                PROVINCES_34.forEach(p => {
-                    let opt = document.createElement('option');
-                    opt.value = p.slug;
-                    opt.innerText = p.name;
-                    provinceFilter.appendChild(opt);
-                });
-                provinceFilter.value = PROVINCES_34.some(p => p.slug === currentVal) ? currentVal : 'ho-chi-minh';
-                return;
-            }
-
-            provinceFilterLabel.innerText = 'Lọc hiển thị theo Tỉnh / Thành Phố';
-            let provSet = new Set();
-            if (currentGeoLayer) {
-                currentGeoLayer.eachLayer(function(layer) {
-                    let provName = getProvNameForFilter(layer.feature, level);
-                    if (provName && provName !== "NA") provSet.add(provName);
-                });
-            }
-            
-            let currentVal = provinceFilter.value;
-            provinceFilter.innerHTML = '<option value="ALL">-- Hiển thị tất cả --</option>';
-            
-            Array.from(provSet).sort((a, b) => a.localeCompare(b, 'vi')).forEach(prov => {
-                let opt = document.createElement('option');
-                opt.value = prov;
-                opt.innerText = prov;
-                provinceFilter.appendChild(opt);
-            });
-
-            provinceFilter.value = Array.from(provinceFilter.options).some(opt => opt.value === currentVal) ? currentVal : "ALL";
-        }
-
-        function applyProvinceFilter() {
-            const level = layerSelect.value;
-
-            if (level === 'commune34') {
-                loadCommuneProvince(provinceFilter.value);
-                return;
-            }
-
-            const selectedProv = provinceFilter.value;
-            if (!currentGeoLayer) return;
-
-            let visibleBounds = L.latLngBounds();
-
-            currentGeoLayer.eachLayer(function(layer) {
-                const provName = getProvNameForFilter(layer.feature, level);
-                
-                if (selectedProv === "ALL" || provName === selectedProv) {
-                    layer.options.isHidden = false;
-                    layer.setStyle({ 
-                        stroke: true, 
-                        color: currentBorderColor, 
-                        weight: 1.5, 
-                        fill: true, 
-                        fillColor: layer.options.fillColor || "#f1f5f9", 
-                        fillOpacity: layer.options.fillColor ? 0.8 : 0.5 
-                    });
-                    if (layer._path) layer._path.style.pointerEvents = 'auto';
-                    applyLabelVisibility(layer.feature, layer);
-                    if (layer.getBounds) visibleBounds.extend(layer.getBounds());
-                } else {
-                    layer.options.isHidden = true;
-                    layer.setStyle({ stroke: false, fill: false });
-                    layer.unbindTooltip();
-                    if (layer._path) layer._path.style.pointerEvents = 'none';
-                }
-            });
-
-            if (visibleBounds.isValid()) {
-                map.fitBounds(visibleBounds, { padding: [30, 30] });
-            }
-        }
-
-        provinceFilter.addEventListener('change', applyProvinceFilter);
-
-        function getMatchKey(str) {
-            if (!str) return "";
-            let n = str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-            n = n.replace(/^(tinh|thanh pho|tp\.?|quan|huyen|thi xa|xa|phuong|thi tran)\s+/, "");
-            if (n.includes("ho chi minh") || n === "hcm") n = "hochiminh";
-            if (n.includes("ba ria") && n.includes("vung tau")) n = "bariavungtau";
-            if (n.includes("thua thien hue")) n = "hue";
-            return n.replace(/[^a-z0-9]/g, "");
-        }
-
-        function applyFeatureStyle(layer, isSelectedForColoring = false) {
-            if (layer.options.isHidden) return;
-            layer.setStyle({
-                color: currentBorderColor, 
-                weight: 1.5, 
-                fillColor: isSelectedForColoring ? currentFillColor : (layer.options.fillColor || "#f1f5f9"),
-                fillOpacity: (isSelectedForColoring || layer.options.fillColor) ? 0.8 : 0.5
-            });
-        }
-
-        function setupFeature(feature, layer) {
-            applyFeatureStyle(layer);
-            applyLabelVisibility(feature, layer);
-
-            layer.on('click', function(e) {
-                if (layer.options.isHidden) return;
-                
-                const action = actionSelect.value;
-                if (action === 'color') {
-                    applyFeatureStyle(layer, true);
-                    layer.options.fillColor = currentFillColor; 
-                } else if (action === 'kc') {
-                    let kcValue = prompt("Nhập số liệu cho Key Customer:", "10");
-                    if (kcValue !== null && kcValue.trim() !== "") {
-                        let note = prompt("Nhập ghi chú cho Key Customer này:", "Khách hàng VIP");
-                        addKCPin(e.latlng, kcValue, note);
-                    }
-                } else if (action === 'npp') {
-                    let note = prompt("Tên/Ghi chú cho Distributor (NPP):", "NPP Độc Quyền");
-                    if (note !== null) {
-                        addNPPPin(e.latlng, note);
-                    }
-                }
-            });
-        }
-
-        function updateMapBorderColors() {
-            if (currentGeoLayer) {
-                currentGeoLayer.eachLayer(function(layer) {
-                    if (layer.feature && !layer.options.isHidden) layer.setStyle({ color: currentBorderColor });
-                });
-            }
-        }
-
-        function applyLabelVisibility(feature, layer) {
-            if (layer.options.isHidden) return;
-
-            const level = layerSelect.value;
-            const regionName = extractRegionName(feature, level);
-            layer.unbindTooltip();
-            
-            const isProvLevel = (level === 'prov' || level === 'prov34');
-            const isSubLevel = (level === 'dist' || level === 'commune34');
-
-            if ((isProvLevel && toggleLabelProv.checked) || (isSubLevel && toggleLabelDist.checked)) {
-                if (regionName) {
-                    let offset = [0, 0];
-                    if (isProvLevel) {
-                        let checkName = regionName.toLowerCase();
-                        if (checkName.includes("kien giang") || checkName.includes("kiên giang")) offset = [40, -30];   
-                        else if (checkName.includes("hai phong") || checkName.includes("hải phòng")) offset = [-35, -15]; 
-                        else if (checkName.includes("quang ninh") || checkName.includes("quảng ninh")) offset = [-20, -5]; 
-                    }
-                    layer.bindTooltip(regionName, { permanent: true, direction: 'center', className: 'map-label', offset: offset });
-                }
-            }
-        }
-
-        function refreshLabels() {
-            if (currentGeoLayer) {
-                currentGeoLayer.eachLayer(function(layer) {
-                    if (layer.feature && !layer.options.isHidden) applyLabelVisibility(layer.feature, layer);
-                });
-            }
-        }
-
-        toggleLabelProv.addEventListener('change', refreshLabels);
-        toggleLabelDist.addEventListener('change', refreshLabels);
 
         function normalizeGeoJSON(data) {
             if (!data) return null;
@@ -634,65 +619,306 @@
             return convertHighchartsGeoJSON(geo);
         }
 
-        function loadCommuneProvince(slug) {
-            if (!slug) return;
-            unmatchedReport.style.display = 'none';
-            if (currentGeoLayer) map.removeLayer(currentGeoLayer);
-            loader.style.display = 'block';
-            loader.innerText = 'Đang tải bản đồ cấp Xã/Phường...';
+        function extractRegionName(feature, level) {
+            const p = feature && feature.properties ? feature.properties : {};
+            let name = "";
+            if (level === 'prov') name = p.GID_0 || p.COUNTRY || p.name || "";
+            else if (level === 'dist') name = p.NAME_1 || p.NAME_2 || p.name || "";
+            else if (level === 'prov34') name = p.name || p.ten_tinh || "";
+            else if (level === 'commune34') name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || "";
 
-            fetch(`${MAP_34_BASE_PATH}/provinces/${slug}.json`)
-                .then(res => {
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    return res.json();
-                })
-                .then(raw => {
-                    const data = normalizeGeoJSON(raw);
-                    currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
-                    if (currentGeoLayer.getBounds && currentGeoLayer.getBounds().isValid()) {
-                        map.fitBounds(currentGeoLayer.getBounds(), { padding: [20, 20] });
+            if (!name) {
+                for (const key of Object.keys(p)) {
+                    const val = p[key];
+                    if (typeof val === 'string' && val.trim() && !/^(VN|vn|hc-|gid|id|_prov)/i.test(key)) {
+                        name = val; break;
                     }
-                    loader.style.display = 'none';
-                    updateMapBorderColors();
-                    refreshLabels();
-                })
-                .catch(err => {
-                    alert(`Không thể tải file ${MAP_34_BASE_PATH}/provinces/${slug}.json.`);
-                    console.error(err);
-                    loader.style.display = 'none';
-                });
+                }
+            }
+            name = String(name).trim();
+            if (name === "NA" || name === "NaN" || name === "null" || name === "undefined") return "";
+            return name;
         }
 
-        function renderProv34(data) {
-            currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
+        function getProvNameForFilter(feature, level) {
+            const p = feature && feature.properties ? feature.properties : {};
+            if (level === 'prov') return (p.GID_0 || p.COUNTRY || p.name || p.NAME_1 || "").trim();
+            if (level === 'dist') return (p.COUNTRY || p.GID_0 || p.NAME_1 || "").trim();
+            if (level === 'prov34') return extractRegionName(feature, 'prov34');
+            if (level === 'commune34') return p._provName || "";
+            return "";
+        }
+
+        function getLayerFillColor(layer) {
+            return layer.options.liveFillColor || layer.options.manualFillColor || null;
+        }
+
+        function refreshLayerStyle(layer) {
+            if (layer.options.isHidden) {
+                layer.setStyle({ stroke: false, fill: false });
+                if (layer._path) layer._path.style.pointerEvents = 'none';
+                return;
+            }
+            const fc = getLayerFillColor(layer);
+            layer.setStyle({
+                stroke: true,
+                color: currentBorderColor,
+                weight: 1.5,
+                fill: true,
+                fillColor: fc || "#f1f5f9",
+                fillOpacity: fc ? 0.82 : 0.5
+            });
+            if (layer._path) layer._path.style.pointerEvents = 'auto';
+        }
+
+        function setupFeature(feature, layer) {
+            refreshLayerStyle(layer);
+            applyLabelVisibility(feature, layer);
+
+            layer.on('click', function(e) {
+                if (layer.options.isHidden) return;
+                if (currentMode === 'color') {
+                    layer.options.manualFillColor = currentFillColor;
+                    refreshLayerStyle(layer);
+                } else if (currentMode === 'kc') {
+                    let kcValue = prompt("Nhập số liệu cho Key Customer:", "10");
+                    if (kcValue !== null && kcValue.trim() !== "") {
+                        let note = prompt("Nhập ghi chú cho Key Customer:", "Khách hàng VIP");
+                        addKCPin(e.latlng, kcValue, note, manualMarkersLayer);
+                    }
+                } else if (currentMode === 'npp') {
+                    let note = prompt("Tên/Ghi chú cho Distributor (NPP):", "NPP Độc Quyền");
+                    if (note !== null) {
+                        addNPPPin(e.latlng, note, manualMarkersLayer);
+                    }
+                }
+            });
+        }
+
+        function updateMapBorderColors() {
+            if (currentGeoLayer) {
+                currentGeoLayer.eachLayer(layer => {
+                    if (layer.feature && !layer.options.isHidden) {
+                        layer.setStyle({ color: currentBorderColor });
+                    }
+                });
+            }
+        }
+
+        function applyLabelVisibility(feature, layer) {
+            layer.unbindTooltip();
+            if (layer.options.isHidden) return;
+
+            const level = layerSelect.value;
+            const regionName = extractRegionName(feature, level);
+            const isProvLevel = (level === 'prov' || level === 'prov34');
+            const isSubLevel = (level === 'dist' || level === 'commune34');
+
+            if ((isProvLevel && toggleLabelProv.checked) || (isSubLevel && toggleLabelDist.checked)) {
+                if (regionName) {
+                    let offset = [0, 0];
+                    if (isProvLevel) {
+                        let checkName = regionName.toLowerCase();
+                        if (checkName.includes("kien giang") || checkName.includes("kiên giang")) offset = [40, -30];
+                        else if (checkName.includes("hai phong") || checkName.includes("hải phòng")) offset = [-35, -15];
+                        else if (checkName.includes("quang ninh") || checkName.includes("quảng ninh")) offset = [-20, -5];
+                    }
+                    layer.bindTooltip(regionName, { permanent: true, direction: 'center', className: 'map-label', offset: offset });
+                }
+            }
+        }
+
+        function refreshLabels() {
+            if (currentGeoLayer) {
+                currentGeoLayer.eachLayer(layer => {
+                    if (layer.feature) applyLabelVisibility(layer.feature, layer);
+                });
+            }
+        }
+
+        toggleLabelProv.addEventListener('change', refreshLabels);
+        toggleLabelDist.addEventListener('change', refreshLabels);
+
+        // --- XỬ LÝ MULTI-SELECT LỌC TỈNH & QUẬN/HUYỆN/PHƯỜNG/XÃ ---
+        function populateProvMulti() {
+            const level = layerSelect.value;
+            const subGroup = document.getElementById('subMultiGroup');
+            const provLabel = document.getElementById('provMultiLabel');
+            const subLabel = document.getElementById('subMultiLabel');
+
+            if (level === 'commune34') {
+                provLabel.textContent = 'Chọn 1 hoặc nhiều Tỉnh/TP (34 tỉnh mới)';
+                subLabel.textContent = 'Lọc chi tiết nhiều Phường / Xã';
+                subGroup.style.display = 'block';
+                msState.prov.items = PROVINCES_34.map(p => ({ value: p.slug, label: p.name }));
+                // Mặc định chọn TP. Hồ Chí Minh nếu chưa chọn tỉnh nào hợp lệ
+                const validSelected = Array.from(msState.prov.selected).filter(s => PROVINCES_34.some(p => p.slug === s));
+                msState.prov.selected = new Set(validSelected.length ? validSelected : ['ho-chi-minh']);
+                renderMultiList('prov');
+                return;
+            }
+
+            provLabel.textContent = 'Chọn 1 hoặc nhiều Tỉnh / Thành Phố';
+            subGroup.style.display = (level === 'dist') ? 'block' : 'none';
+            if (level === 'dist') subLabel.textContent = 'Lọc chi tiết nhiều Quận / Huyện';
+
+            const provSet = new Set();
+            if (currentGeoLayer) {
+                currentGeoLayer.eachLayer(layer => {
+                    const pName = getProvNameForFilter(layer.feature, level);
+                    if (pName && pName !== 'NA') provSet.add(pName);
+                });
+            }
+            const sorted = Array.from(provSet).sort((a, b) => a.localeCompare(b, 'vi'));
+            msState.prov.items = sorted.map(name => ({ value: name, label: name }));
+            msState.prov.selected = new Set(); // Rỗng = hiển thị tất cả
+            renderMultiList('prov');
+            populateSubMulti();
+        }
+
+        function populateSubMulti() {
+            const level = layerSelect.value;
+            if (level !== 'dist' && level !== 'commune34') return;
+
+            const subList = [];
+            const seen = new Set();
+            const selProvs = msState.prov.selected;
+
+            if (currentGeoLayer) {
+                currentGeoLayer.eachLayer(layer => {
+                    const pName = getProvNameForFilter(layer.feature, level);
+                    if (level === 'dist' && selProvs.size > 0 && !selProvs.has(pName)) return;
+                    const subName = extractRegionName(layer.feature, level);
+                    if (!subName) return;
+                    const uniqueKey = pName ? `${subName} (${pName})` : subName;
+                    if (!seen.has(uniqueKey)) {
+                        seen.add(uniqueKey);
+                        subList.push({ value: uniqueKey, label: uniqueKey });
+                    }
+                });
+            }
+            subList.sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+            msState.sub.items = subList;
+            // Giữ lại các mục đã chọn nếu còn tồn tại
+            msState.sub.selected = new Set(Array.from(msState.sub.selected).filter(v => seen.has(v)));
+            renderMultiList('sub');
+        }
+
+        function onMultiFilterChange(type) {
+            const level = layerSelect.value;
+            if (level === 'commune34' && type === 'prov') {
+                loadMultipleCommuneProvinces(Array.from(msState.prov.selected));
+                return;
+            }
+            if (type === 'prov' && level === 'dist') {
+                populateSubMulti();
+            }
+            applyMultiVisibilityFilter();
+        }
+
+        function applyMultiVisibilityFilter() {
+            const level = layerSelect.value;
+            if (!currentGeoLayer) return;
+
+            const selProvs = msState.prov.selected;
+            const selSubs = msState.sub.selected;
+            let visibleBounds = L.latLngBounds();
+
+            currentGeoLayer.eachLayer(layer => {
+                const pName = getProvNameForFilter(layer.feature, level);
+                const subName = extractRegionName(layer.feature, level);
+                const subKey = pName ? `${subName} (${pName})` : subName;
+
+                let visible = true;
+                if (level !== 'commune34' && selProvs.size > 0 && !selProvs.has(pName)) {
+                    visible = false;
+                }
+                if (visible && (level === 'dist' || level === 'commune34') && selSubs.size > 0 && !selSubs.has(subKey)) {
+                    visible = false;
+                }
+
+                layer.options.isHidden = !visible;
+                refreshLayerStyle(layer);
+                applyLabelVisibility(layer.feature, layer);
+                if (visible && layer.getBounds) visibleBounds.extend(layer.getBounds());
+            });
+
+            if (visibleBounds.isValid()) {
+                map.fitBounds(visibleBounds, { padding: [30, 30] });
+            }
+            applyAutoPins();
+        }
+
+        // --- TẢI CÁC LỚP BẢN ĐỒ ---
+        async function loadMultipleCommuneProvinces(slugs) {
+            if (currentGeoLayer) map.removeLayer(currentGeoLayer);
+            if (!slugs || slugs.length === 0) {
+                currentGeoLayer = null;
+                populateSubMulti();
+                return;
+            }
+            loader.style.display = 'block';
+            loader.innerText = `Đang tải ${slugs.length} tỉnh cấp Phường/Xã...`;
+
+            try {
+                const results = await Promise.all(slugs.map(async slug => {
+                    if (!cachedCommuneBySlug[slug]) {
+                        const res = await fetch(`${MAP_34_BASE_PATH}/provinces/${slug}.json`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const raw = await res.json();
+                        const geo = normalizeGeoJSON(raw);
+                        const provObj = PROVINCES_34.find(p => p.slug === slug);
+                        const provLabel = provObj ? provObj.name : slug;
+                        geo.features.forEach(f => {
+                            if (!f.properties) f.properties = {};
+                            f.properties._provName = provLabel;
+                        });
+                        cachedCommuneBySlug[slug] = geo;
+                    }
+                    return cachedCommuneBySlug[slug];
+                }));
+
+                const combined = {
+                    type: 'FeatureCollection',
+                    features: results.flatMap(g => g.features)
+                };
+
+                currentGeoLayer = L.geoJSON(combined, { onEachFeature: setupFeature }).addTo(map);
+                populateSubMulti();
+                applyLiveColoring();
+                applyMultiVisibilityFilter();
+            } catch (err) {
+                alert('Lỗi khi tải dữ liệu Phường/Xã của tỉnh đã chọn.');
+                console.error(err);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function renderStandardLayer(geoData) {
+            currentGeoLayer = L.geoJSON(geoData, { onEachFeature: setupFeature }).addTo(map);
             loader.style.display = 'none';
-            populateProvinceFilter();
-            applyProvinceFilter();
-            updateMapBorderColors();
-            refreshLabels();
+            populateProvMulti();
+            applyLiveColoring();
+            applyMultiVisibilityFilter();
         }
 
         function loadMapLayer(type) {
-            unmatchedReport.style.display = 'none'; 
             if (currentGeoLayer) map.removeLayer(currentGeoLayer);
             loader.style.display = 'block';
             loader.innerText = 'Đang tải dữ liệu bản đồ...';
 
             if (type === 'prov34') {
                 if (cachedProv34GeoJSON) {
-                    renderProv34(cachedProv34GeoJSON);
+                    renderStandardLayer(cachedProv34GeoJSON);
                     return;
                 }
                 loader.innerText = 'Đang gộp bản đồ 34 tỉnh mới...';
                 fetch(`${MAP_34_BASE_PATH}/vn-all.geo.json`)
-                    .then(res => {
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        return res.json();
-                    })
+                    .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
                     .then(raw => {
-                        const wgs84Data = normalizeGeoJSON(raw);
-                        cachedProv34GeoJSON = merge63To34Provinces(wgs84Data);
-                        renderProv34(cachedProv34GeoJSON);
+                        cachedProv34GeoJSON = merge63To34Provinces(normalizeGeoJSON(raw));
+                        renderStandardLayer(cachedProv34GeoJSON);
                     })
                     .catch(err => {
                         alert(`Không tìm thấy ${MAP_34_BASE_PATH}/vn-all.geo.json.`);
@@ -700,18 +926,17 @@
                         loader.style.display = 'none';
                     });
             } else if (type === 'commune34') {
-                populateProvinceFilter();
-                loadCommuneProvince(provinceFilter.value);
+                populateProvMulti();
+                loadMultipleCommuneProvinces(Array.from(msState.prov.selected));
             } else if (type === 'prov') {
                 map.setView([16.047, 105.804], 6);
                 currentGeoLayer = omnivore.kml(GADM_PROV_PATH)
                     .on('ready', function() {
-                        this.eachLayer(function(layer) { setupFeature(layer.feature, layer); });
+                        this.eachLayer(layer => setupFeature(layer.feature, layer));
                         loader.style.display = 'none';
-                        populateProvinceFilter();
-                        applyProvinceFilter();
-                        updateMapBorderColors();
-                        refreshLabels();
+                        populateProvMulti();
+                        applyLiveColoring();
+                        applyMultiVisibilityFilter();
                     })
                     .on('error', function() {
                         alert('Không tìm thấy gadm41_VNM_1.kml trên server.');
@@ -720,18 +945,15 @@
                     .addTo(map);
             } else {
                 map.setView([16.047, 105.804], 6);
+                if (cachedGadmDist) {
+                    renderStandardLayer(cachedGadmDist);
+                    return;
+                }
                 fetch(GADM_DIST_PATH)
-                    .then(res => {
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        return res.json();
-                    })
+                    .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
                     .then(data => {
-                        currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
-                        loader.style.display = 'none';
-                        populateProvinceFilter();
-                        applyProvinceFilter();
-                        updateMapBorderColors();
-                        refreshLabels();
+                        cachedGadmDist = data;
+                        renderStandardLayer(data);
                     })
                     .catch(err => {
                         alert('Không tìm thấy gadm41_VNM_2.json trên server.');
@@ -741,228 +963,343 @@
             }
         }
 
-        // --- TẢI FILE EXCEL DANH SÁCH TÊN CHUẨN ---
-        downloadNamesBtn.addEventListener('click', function() {
+        // --- TÔ MÀU TỰ ĐỘNG LIVE TỪ BOX COPY/DÁN ---
+        function getLayerMatchKeys(layer) {
             const level = layerSelect.value;
-            loader.style.display = 'block';
-            loader.innerText = 'Đang trích xuất dữ liệu bản đồ...';
+            const props = (layer.feature && layer.feature.properties) ? layer.feature.properties : {};
+            const keys = new Set();
+            const mainName = extractRegionName(layer.feature, level);
+            if (mainName) keys.add(getMatchKey(mainName));
 
-            if (level === 'prov34' || level === 'commune34') {
-                if (!currentGeoLayer) {
-                    alert('Chưa có dữ liệu bản đồ để xuất.');
-                    loader.style.display = 'none';
+            if (level === 'prov') {
+                [props.GID_0, props.COUNTRY, props.NAME_1, props.name].forEach(v => v && keys.add(getMatchKey(v)));
+            } else if (level === 'dist') {
+                [props.NAME_1, props.NAME_2, props.name].forEach(v => v && keys.add(getMatchKey(v)));
+            } else if (level === 'commune34') {
+                [props.ten_xa, props.Ten_Xa, props.TEN_XA, props.name, props.Name].forEach(v => v && keys.add(getMatchKey(v)));
+            }
+            return keys;
+        }
+
+        function applyLiveColoring() {
+            if (!currentGeoLayer) return;
+            const text = liveColorInput.value || "";
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            // Reset liveFillColor trước khi áp dụng lại
+            currentGeoLayer.eachLayer(layer => {
+                layer.options.liveFillColor = null;
+            });
+
+            if (lines.length === 0) {
+                currentGeoLayer.eachLayer(layer => refreshLayerStyle(layer));
+                liveColorStatus.style.display = 'none';
+                return;
+            }
+
+            const colorMap = {};
+            const entries = [];
+            lines.forEach(line => {
+                // Hỗ trợ cả 1 cột tên hoặc dán 2 cột từ Excel (Tên [Tab] Loại)
+                const parts = line.split('\t');
+                const rawName = parts[0].trim();
+                const typePart = (parts[1] || '').toLowerCase().replace(/[\s_\-\.]/g, '');
+                let color = currentFillColor;
+                if (typePart.includes('distributor') || typePart.includes('npp') || typePart === 'dis') color = '#002561';
+                else if (typePart.includes('keycustomer') || typePart === 'kc' || typePart === 'key') color = '#ea7f1a';
+
+                const key = getMatchKey(rawName);
+                if (key) {
+                    colorMap[key] = color;
+                    entries.push({ rawName, key });
+                }
+            });
+
+            let matchedCount = 0;
+            const matchedKeys = new Set();
+
+            currentGeoLayer.eachLayer(layer => {
+                const keys = getLayerMatchKeys(layer);
+                for (const k of keys) {
+                    if (colorMap[k]) {
+                        layer.options.liveFillColor = colorMap[k];
+                        matchedKeys.add(k);
+                        matchedCount++;
+                        break;
+                    }
+                }
+                refreshLayerStyle(layer);
+            });
+
+            const unmatched = entries.filter(e => !matchedKeys.has(e.key)).map(e => e.rawName);
+            if (unmatched.length > 0) {
+                liveColorStatus.className = 'status-badge warn';
+                liveColorStatus.innerHTML = `Đã tô <b>${matchedCount}</b> vùng. Chưa khớp (${unmatched.length}): ${unmatched.slice(0, 8).join(', ')}${unmatched.length > 8 ? '...' : ''}`;
+            } else {
+                liveColorStatus.className = 'status-badge ok';
+                liveColorStatus.innerHTML = `✓ Đã khớp và tô màu <b>${matchedCount}</b> vùng.`;
+            }
+            liveColorStatus.style.display = 'block';
+        }
+
+        let liveColorTimer = null;
+        liveColorInput.addEventListener('input', () => {
+            clearTimeout(liveColorTimer);
+            liveColorTimer = setTimeout(applyLiveColoring, 120);
+        });
+
+        document.getElementById('clearColorsBtn').addEventListener('click', () => {
+            liveColorInput.value = '';
+            liveColorStatus.style.display = 'none';
+            if (currentGeoLayer) {
+                currentGeoLayer.eachLayer(layer => {
+                    layer.options.manualFillColor = null;
+                    layer.options.liveFillColor = null;
+                    refreshLayerStyle(layer);
+                });
+            }
+        });
+
+        // --- TỰ ĐỘNG GHIM VÀO GIỮA KHU VỰC (key / dis) ---
+        function getFeatureCenterLatLng(layer) {
+            try {
+                const pt = turf.pointOnFeature(layer.feature);
+                if (pt && pt.geometry && pt.geometry.coordinates) {
+                    return L.latLng(pt.geometry.coordinates[1], pt.geometry.coordinates[0]);
+                }
+            } catch (e) {}
+            return layer.getBounds().getCenter();
+        }
+
+        function applyAutoPins() {
+            autoMarkersLayer.clearLayers();
+            if (!currentGeoLayer) return;
+
+            const text = autoPinInput.value || "";
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                autoPinStatus.style.display = 'none';
+                return;
+            }
+
+            // Tạo chỉ mục nhanh từ key -> layer đang hiển thị
+            const layerIndex = {};
+            currentGeoLayer.eachLayer(layer => {
+                if (layer.options.isHidden) return;
+                const keys = getLayerMatchKeys(layer);
+                keys.forEach(k => {
+                    if (!layerIndex[k]) layerIndex[k] = layer;
+                });
+            });
+
+            let pinnedCount = 0;
+            const unmatched = [];
+
+            lines.forEach(line => {
+                // Cú pháp: "<tên khu vực> key [số liệu]" hoặc "<tên khu vực> dis [ghi chú]"
+                const match = line.match(/^(.+?)\s+(key|kc|dis|npp)(?:\s+(.+))?$/i);
+                if (!match) {
+                    unmatched.push(line);
+                    return;
+                }
+                const areaName = match[1].trim();
+                const typeCode = match[2].toLowerCase();
+                const extra = (match[3] || '').trim();
+                const key = getMatchKey(areaName);
+                const targetLayer = layerIndex[key];
+
+                if (!targetLayer) {
+                    unmatched.push(areaName);
                     return;
                 }
 
-                let rows = [];
-                let seen = new Set();
-                const currentProvLabel = level === 'commune34'
-                    ? (PROVINCES_34.find(p => p.slug === provinceFilter.value)?.name || provinceFilter.value)
-                    : '';
+                const center = getFeatureCenterLatLng(targetLayer);
+                if (typeCode === 'key' || typeCode === 'kc') {
+                    addKCPin(center, extra || 'KC', areaName, autoMarkersLayer);
+                } else {
+                    addNPPPin(center, extra ? `${areaName} - ${extra}` : areaName, autoMarkersLayer);
+                }
+                pinnedCount++;
+            });
 
-                currentGeoLayer.eachLayer(layer => {
-                    if (!layer.feature) return;
-                    const name = extractRegionName(layer.feature, level);
-                    if (name && !seen.has(name)) {
-                        seen.add(name);
+            if (unmatched.length > 0) {
+                autoPinStatus.className = 'status-badge warn';
+                autoPinStatus.innerHTML = `Đã ghim <b>${pinnedCount}</b> điểm. Chưa khớp (${unmatched.length}): ${unmatched.slice(0, 6).join(', ')}${unmatched.length > 6 ? '...' : ''}`;
+            } else {
+                autoPinStatus.className = 'status-badge ok';
+                autoPinStatus.innerHTML = `✓ Đã tự động ghim <b>${pinnedCount}</b> điểm vào tâm khu vực.`;
+            }
+            autoPinStatus.style.display = 'block';
+        }
+
+        let autoPinTimer = null;
+        autoPinInput.addEventListener('input', () => {
+            clearTimeout(autoPinTimer);
+            autoPinTimer = setTimeout(applyAutoPins, 150);
+        });
+
+        document.getElementById('clearPinsBtn').addEventListener('click', () => {
+            autoPinInput.value = '';
+            autoPinStatus.style.display = 'none';
+            autoMarkersLayer.clearLayers();
+            manualMarkersLayer.clearLayers();
+        });
+
+        // --- 4 NÚT TẢI FILE EXCEL DANH SÁCH TÊN CHUẨN ---
+        function exportExcelRows(rows, sheetName, fileName, colWidths) {
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = colWidths || [{ wch: 25 }, { wch: 35 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // Nút 1: 34 Tỉnh/TP mới
+        document.getElementById('dlProv34Btn').addEventListener('click', () => {
+            const rows = PROVINCES_34
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+                .map((p, idx) => ({
+                    "STT": idx + 1,
+                    "TÊN TỈNH / TP MỚI (34 Tỉnh)": p.name
+                }));
+            exportExcelRows(rows, "34 Tinh Moi", "Danh_Sach_34_Tinh_TP_Moi.xlsx", [{ wch: 8 }, { wch: 32 }]);
+        });
+
+        // Nút 2: Phường/Xã mới (34 tỉnh)
+        document.getElementById('dlCommune34Btn').addEventListener('click', async () => {
+            loader.style.display = 'block';
+            loader.innerText = 'Đang tạo file danh sách Phường/Xã mới...';
+            try {
+                const res = await fetch(`${MAP_34_BASE_PATH}/communes-2025.json`);
+                if (!res.ok) throw new Error('Không tìm thấy communes-2025.json');
+                const data = await res.json();
+                const rows = [];
+
+                if (Array.isArray(data)) {
+                    data.forEach(item => {
+                        if (Array.isArray(item.communes)) {
+                            const prov = item.name || item.province || item.ten_tinh || '';
+                            item.communes.forEach(c => {
+                                rows.push({
+                                    "Tỉnh / TP Mới": prov,
+                                    "Tên Phường / Xã Mới": typeof c === 'string' ? c : (c.name || c.ten_xa || '')
+                                });
+                            });
+                        } else {
+                            rows.push({
+                                "Tỉnh / TP Mới": item.province || item.province_name || item.ten_tinh || '',
+                                "Tên Phường / Xã Mới": item.name || item.commune_name || item.ten_xa || ''
+                            });
+                        }
+                    });
+                } else if (data && typeof data === 'object') {
+                    const sourceObj = data.provinces || data.data || data;
+                    if (Array.isArray(sourceObj)) {
+                        sourceObj.forEach(item => {
+                            const prov = item.name || item.province || '';
+                            (item.communes || item.wards || []).forEach(c => {
+                                rows.push({
+                                    "Tỉnh / TP Mới": prov,
+                                    "Tên Phường / Xã Mới": typeof c === 'string' ? c : (c.name || c.ten_xa || '')
+                                });
+                            });
+                        });
+                    } else {
+                        Object.entries(sourceObj).forEach(([provKey, val]) => {
+                            const list = Array.isArray(val) ? val : (val.communes || val.wards || []);
+                            const provName = val.name || provKey;
+                            list.forEach(c => {
+                                rows.push({
+                                    "Tỉnh / TP Mới": provName,
+                                    "Tên Phường / Xã Mới": typeof c === 'string' ? c : (c.name || c.ten_xa || '')
+                                });
+                            });
+                        });
+                    }
+                }
+
+                if (rows.length === 0) throw new Error('Không trích xuất được dữ liệu xã/phường');
+                exportExcelRows(rows, "Phuong Xa Moi", "Danh_Sach_Phuong_Xa_Moi_34_Tinh.xlsx", [{ wch: 25 }, { wch: 35 }]);
+            } catch (err) {
+                alert('Không thể tải file communes-2025.json. Đảm bảo thư mục assets đã được đẩy đầy đủ lên GitHub.');
+                console.error(err);
+            } finally {
+                loader.style.display = 'none';
+            }
+        });
+
+        // Nút 3: Tỉnh/TP cũ (63 tỉnh)
+        document.getElementById('dlProv63Btn').addEventListener('click', async () => {
+            loader.style.display = 'block';
+            loader.innerText = 'Đang trích xuất 63 Tỉnh/TP cũ...';
+            try {
+                if (!cachedGadmDist) {
+                    const res = await fetch(GADM_DIST_PATH);
+                    if (!res.ok) throw new Error(res.status);
+                    cachedGadmDist = await res.json();
+                }
+                const provSet = new Set();
+                cachedGadmDist.features.forEach(f => {
+                    const p = f.properties || {};
+                    const prov = (p.COUNTRY || p.GID_0 || '').trim();
+                    if (prov && prov !== 'NA') provSet.add(prov);
+                });
+                const rows = Array.from(provSet).sort((a, b) => a.localeCompare(b, 'vi')).map((prov, idx) => ({
+                    "STT": idx + 1,
+                    "TÊN TỈNH / TP CŨ (63 Tỉnh)": prov
+                }));
+                exportExcelRows(rows, "63 Tinh Cu", "Danh_Sach_63_Tinh_TP_Cu.xlsx", [{ wch: 8 }, { wch: 32 }]);
+            } catch (err) {
+                alert('Không đọc được file gadm41_VNM_2.json.');
+                console.error(err);
+            } finally {
+                loader.style.display = 'none';
+            }
+        });
+
+        // Nút 4: Quận/Huyện cũ (63 tỉnh)
+        document.getElementById('dlDist63Btn').addEventListener('click', async () => {
+            loader.style.display = 'block';
+            loader.innerText = 'Đang trích xuất Quận/Huyện cũ...';
+            try {
+                if (!cachedGadmDist) {
+                    const res = await fetch(GADM_DIST_PATH);
+                    if (!res.ok) throw new Error(res.status);
+                    cachedGadmDist = await res.json();
+                }
+                const rows = [];
+                cachedGadmDist.features.forEach(f => {
+                    const p = f.properties || {};
+                    const prov = (p.COUNTRY || p.GID_0 || '').trim();
+                    const dist = (p.NAME_1 || p.NAME_2 || '').trim();
+                    if (prov && prov !== 'NA' && dist && dist !== 'NA') {
                         rows.push({
-                            "Phân Loại": level === 'prov34' ? "Tỉnh / Thành Phố (34 tỉnh)" : "Xã / Phường (Mới)",
-                            "Tỉnh Trực Thuộc": currentProvLabel,
-                            "TÊN CHUẨN (Copy vào Cột C)": name
+                            "Tỉnh / TP Cũ": prov,
+                            "Tên Quận / Huyện Cũ": dist
                         });
                     }
                 });
-
-                rows.sort((a, b) => a["TÊN CHUẨN (Copy vào Cột C)"].localeCompare(b["TÊN CHUẨN (Copy vào Cột C)"], 'vi'));
-
-                const ws = XLSX.utils.json_to_sheet(rows);
-                ws['!cols'] = [{ wch: 26 }, { wch: 25 }, { wch: 35 }];
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, "Tên Chuẩn Bản Đồ");
-
-                const fileName = level === 'prov34'
-                    ? "Danh_Sach_34_Tinh_Moi.xlsx"
-                    : `Danh_Sach_Xa_Phuong_${provinceFilter.value}.xlsx`;
-                XLSX.writeFile(wb, fileName);
+                rows.sort((a, b) => a["Tỉnh / TP Cũ"].localeCompare(b["Tỉnh / TP Cũ"], 'vi') || a["Tên Quận / Huyện Cũ"].localeCompare(b["Tên Quận / Huyện Cũ"], 'vi'));
+                exportExcelRows(rows, "Quan Huyen Cu", "Danh_Sach_Quan_Huyen_Cu_63_Tinh.xlsx", [{ wch: 25 }, { wch: 35 }]);
+            } catch (err) {
+                alert('Không đọc được file gadm41_VNM_2.json.');
+                console.error(err);
+            } finally {
                 loader.style.display = 'none';
-                return;
             }
-            
-            fetch(GADM_DIST_PATH)
-                .then(res => res.json())
-                .then(data => {
-                    let mapDataList = [];
-                    let provSet = new Set();
-
-                    data.features.forEach(f => {
-                        let p = f.properties;
-                        let prov = p.COUNTRY || p.GID_0 || "";
-                        let dist = p.NAME_1 || p.NAME_2 || "";
-                        
-                        if (prov && prov !== "NA") {
-                            provSet.add(prov);
-                            if (dist && dist !== "NA") {
-                                mapDataList.push({
-                                    "Phân Loại": "Quận / Huyện",
-                                    "Tỉnh Trực Thuộc": prov,
-                                    "TÊN CHUẨN (Copy vào Cột C)": dist
-                                });
-                            }
-                        }
-                    });
-
-                    let provList = Array.from(provSet).sort().map(prov => ({
-                        "Phân Loại": "Tỉnh / Thành Phố",
-                        "Tỉnh Trực Thuộc": "",
-                        "TÊN CHUẨN (Copy vào Cột C)": prov
-                    }));
-
-                    let finalData = provList.concat(mapDataList);
-
-                    const ws = XLSX.utils.json_to_sheet(finalData);
-                    ws['!cols'] = [{ wch: 20 }, { wch: 25 }, { wch: 35 }];
-                    const wb = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(wb, ws, "Tên Chuẩn Bản Đồ");
-                    
-                    XLSX.writeFile(wb, "Danh_Sach_Ten_Chuan_Ban_Do.xlsx");
-                    loader.style.display = 'none';
-                })
-                .catch(err => {
-                    alert('Lỗi khi đọc file gadm41_VNM_2.json để lấy dữ liệu.');
-                    loader.style.display = 'none';
-                });
-        });
-
-        // --- ĐỌC FILE EXCEL & TÔ MÀU TỰ ĐỘNG ---
-        excelFile.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            unmatchedReport.style.display = 'none'; 
-            loader.style.display = 'block';
-            loader.innerText = 'Đang xử lý file Excel...';
-
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const data = new Uint8Array(evt.target.result);
-                const workbook = XLSX.read(data, {type: 'array'});
-                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(firstSheet, {header: "A"}); 
-
-                let colorMapping = {}; 
-                let excelEntries = []; 
-
-                for (let i = 0; i < rows.length; i++) {
-                    let row = rows[i];
-                    if(!row) continue;
-                    let provCell = row["C"]; 
-                    let typeCell = row["D"]; 
-
-                    if (provCell && typeCell) {
-                        let matchKey = getMatchKey(provCell);
-                        let typeStr = typeCell.toString().toLowerCase().replace(/[\s_\-\.]/g, '');
-                        
-                        let finalColor = null;
-                        if (typeStr.includes("distributor") || typeStr.includes("npp") || typeStr.includes("nhaphanphoi")) {
-                            finalColor = "#002561"; 
-                        } else if (typeStr.includes("keycustomer") || typeStr.includes("kc") || typeStr.includes("khachhang")) {
-                            finalColor = "#ea7f1a"; 
-                        }
-
-                        if (finalColor) {
-                            colorMapping[matchKey] = finalColor;
-                            excelEntries.push({ rowIndex: i + 1, originalProv: provCell, originalType: typeCell, key: matchKey });
-                        }
-                    }
-                }
-
-                if (currentGeoLayer) {
-                    let matchCount = 0;
-                    const level = layerSelect.value;
-                    let matchedKeys = new Set(); 
-                    
-                    currentGeoLayer.eachLayer(function(layer) {
-                        if (layer.feature && layer.feature.properties) {
-                            const props = layer.feature.properties;
-                            let possibleKeys = [];
-
-                            const extracted = extractRegionName(layer.feature, level);
-                            if (extracted) possibleKeys.push(getMatchKey(extracted));
-
-                            if (level === 'prov') {
-                                if (props.GID_0) possibleKeys.push(getMatchKey(props.GID_0));
-                                if (props.COUNTRY) possibleKeys.push(getMatchKey(props.COUNTRY));
-                                if (props.NAME_1) possibleKeys.push(getMatchKey(props.NAME_1));
-                                if (props.name) possibleKeys.push(getMatchKey(props.name));
-                            } else if (level === 'dist') {
-                                if (props.NAME_1) possibleKeys.push(getMatchKey(props.NAME_1)); 
-                                if (props.COUNTRY) possibleKeys.push(getMatchKey(props.COUNTRY)); 
-                                if (props.GID_0) possibleKeys.push(getMatchKey(props.GID_0));
-                                if (props.name) possibleKeys.push(getMatchKey(props.name));
-                            } else {
-                                Object.values(props).forEach(val => {
-                                    if (typeof val === 'string' && val.trim()) {
-                                        possibleKeys.push(getMatchKey(val));
-                                    }
-                                });
-                            }
-
-                            let finalColor = null;
-                            for (let key of possibleKeys) {
-                                if (colorMapping[key]) {
-                                    finalColor = colorMapping[key];
-                                    matchedKeys.add(key); 
-                                    break;
-                                }
-                            }
-
-                            if (finalColor) {
-                                layer.options.fillColor = finalColor;
-                                if (!layer.options.isHidden) {
-                                    layer.setStyle({
-                                        fillColor: finalColor,
-                                        fillOpacity: 0.8
-                                    });
-                                }
-                                matchCount++;
-                            }
-                        }
-                    });
-
-                    let unmatchedHtml = "";
-                    let unmatchedCount = 0;
-                    
-                    for (let entry of excelEntries) {
-                        if (!matchedKeys.has(entry.key)) {
-                            unmatchedHtml += `<li>Dòng ${entry.rowIndex}: <b>${entry.originalProv}</b> - ${entry.originalType}</li>`;
-                            unmatchedCount++;
-                        }
-                    }
-
-                    if (unmatchedCount > 0) {
-                        unmatchedReport.innerHTML = `<b>⚠️ Có ${unmatchedCount} mục chưa khớp:</b><ul>${unmatchedHtml}</ul>`;
-                        unmatchedReport.style.display = "block";
-                    }
-
-                    alert(`Đã hoàn tất tô màu tự động!\n- Khớp thành công: ${matchCount} vùng\n- Không khớp được: ${unmatchedCount} mục.`);
-                }
-                loader.style.display = 'none';
-                excelFile.value = ""; 
-            };
-            reader.readAsArrayBuffer(file);
         });
 
         // --- XUẤT HÌNH ẢNH SIÊU NÉT ---
         exportBtn.addEventListener('click', function() {
             loader.style.display = 'block';
             loader.innerText = 'Đang kết xuất hình ảnh 5x Ultra-HD...';
-
             const mapContainer = document.getElementById('map');
 
             setTimeout(() => {
                 html2canvas(mapContainer, {
                     useCORS: true,
-                    scale: 5, 
+                    scale: 5,
                     logging: false,
                     backgroundColor: '#ffffff'
                 }).then(canvas => {
@@ -970,7 +1307,6 @@
                     link.download = 'ban_do_viet_nam_ultra_hd_' + Date.now() + '.png';
                     link.href = canvas.toDataURL('image/png');
                     link.click();
-                    
                     loader.style.display = 'none';
                 }).catch(err => {
                     alert('Có lỗi xảy ra khi kết xuất ảnh: ' + err);
@@ -979,20 +1315,23 @@
             }, 300);
         });
 
+        // --- MARKERS ---
         window.deleteMarker = function(markerId) {
-            markersLayer.eachLayer(layer => {
-                if (layer.options.customId === markerId) markersLayer.removeLayer(layer);
+            [manualMarkersLayer, autoMarkersLayer].forEach(group => {
+                group.eachLayer(layer => {
+                    if (layer.options.customId === markerId) group.removeLayer(layer);
+                });
             });
         };
 
-        function addKCPin(latlng, value, note) {
-            let uniqueId = Date.now();
+        function addKCPin(latlng, value, note, targetGroup) {
+            let uniqueId = Date.now() + Math.floor(Math.random() * 10000);
             let icon = L.divIcon({
                 className: 'custom-div-icon',
                 html: `<div class="kc-pin">${value}</div>`,
                 iconSize: [28, 28], iconAnchor: [14, 14]
             });
-            let marker = L.marker(latlng, { icon: icon, customId: uniqueId }).addTo(markersLayer);
+            let marker = L.marker(latlng, { icon: icon, customId: uniqueId }).addTo(targetGroup);
             marker.bindPopup(`
                 <div style="text-align: center; min-width: 120px;">
                     <b style="color: #0047ab; font-size: 13px;">Key Customer (${value})</b><br>
@@ -1002,14 +1341,14 @@
             `);
         }
 
-        function addNPPPin(latlng, note) {
-            let uniqueId = Date.now();
+        function addNPPPin(latlng, note, targetGroup) {
+            let uniqueId = Date.now() + Math.floor(Math.random() * 10000);
             let icon = L.divIcon({
                 className: 'custom-div-icon',
                 html: `<div class="npp-pin">⭐</div>`,
                 iconSize: [30, 30], iconAnchor: [15, 15]
             });
-            let marker = L.marker(latlng, { icon: icon, customId: uniqueId }).addTo(markersLayer);
+            let marker = L.marker(latlng, { icon: icon, customId: uniqueId }).addTo(targetGroup);
             marker.bindPopup(`
                 <div style="text-align: center; min-width: 120px;">
                     <b style="color: #ea580c; font-size: 13px;">Nhà Phân Phối</b><br>
@@ -1020,13 +1359,12 @@
         }
 
         map.on('click', function(e) {
-            const action = actionSelect.value;
-            if (action === 'kc') {
+            if (currentMode === 'kc') {
                 let kcValue = prompt("Nhập số liệu Key Customer:", "10");
-                if (kcValue) addKCPin(e.latlng, kcValue, prompt("Ghi chú:", "VIP"));
-            } else if (action === 'npp') {
+                if (kcValue) addKCPin(e.latlng, kcValue, prompt("Ghi chú:", "VIP"), manualMarkersLayer);
+            } else if (currentMode === 'npp') {
                 let note = prompt("Ghi chú NPP:", "NPP Độc Quyền");
-                if (note) addNPPPin(e.latlng, note);
+                if (note) addNPPPin(e.latlng, note, manualMarkersLayer);
             }
         });
 
