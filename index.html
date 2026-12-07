@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -270,58 +271,41 @@
             borderColorPickerGroup.style.display = display;
         });
 
-        // Tự động chuyển đổi tọa độ phẳng (Highcharts) sang tọa độ WGS84 hiển thị chuẩn trên Leaflet
-        function autoProjectGeoJSON(geojson) {
-            if (!geojson || !geojson.features) return geojson;
+        // Giải mã chuẩn tọa độ Highcharts (hc-transform + UTM Zone 48N) về WGS84 [lng, lat]
+        function convertHighchartsGeoJSON(geojson) {
+            if (!geojson || !geojson.features || !geojson['hc-transform']) return geojson;
 
-            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-            function scanCoords(coords) {
-                if (!Array.isArray(coords)) return;
-                if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-                    if (coords[0] < minX) minX = coords[0];
-                    if (coords[0] > maxX) maxX = coords[0];
-                    if (coords[1] < minY) minY = coords[1];
-                    if (coords[1] > maxY) maxY = coords[1];
-                } else {
-                    for (let i = 0; i < coords.length; i++) scanCoords(coords[i]);
-                }
-            }
+            const t = geojson['hc-transform'].default || Object.values(geojson['hc-transform'])[0];
+            if (!t || !t.crs) return geojson;
 
-            geojson.features.forEach(f => {
-                if (f.geometry && f.geometry.coordinates) scanCoords(f.geometry.coordinates);
-            });
-
-            // Nếu đã là kinh độ/vĩ độ chuẩn (<= 180 và <= 90) thì giữ nguyên
-            if (Math.abs(maxX) <= 180 && Math.abs(minX) <= 180 && Math.abs(maxY) <= 90 && Math.abs(minY) <= 90) {
-                return geojson;
-            }
-
-            // Quy đổi tọa độ phẳng về khung Việt Nam giữ nguyên tỷ lệ không bị méo
-            const width = maxX - minX || 1;
-            const height = maxY - minY || 1;
-            const midX = (minX + maxX) / 2;
-            const midY = (minY + maxY) / 2;
-            const cosLat = Math.cos(16 * Math.PI / 180);
-            const scale = 14.5 / Math.max(height, width * cosLat);
+            const factor = (t.scale || 1) * (t.jsonres || 1);
+            const marginX = t.jsonmarginX || 0;
+            const marginY = t.jsonmarginY || 0;
+            const xOffset = t.xoffset || 0;
+            const yOffset = t.yoffset || 0;
+            const converter = proj4(t.crs, 'WGS84');
 
             function transformCoords(coords) {
+                if (!Array.isArray(coords)) return coords;
                 if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-                    const lng = 106 + ((coords[0] - midX) * scale) / cosLat;
-                    const lat = 16 + (coords[1] - midY) * scale;
-                    return [lng, lat];
+                    const projX = (coords[0] - marginX) / factor + xOffset;
+                    const projY = yOffset - (marginY - coords[1]) / factor;
+                    return converter.forward([projX, projY]);
                 }
                 return coords.map(transformCoords);
             }
 
             return {
                 ...geojson,
-                features: geojson.features.map(f => ({
-                    ...f,
-                    geometry: f.geometry ? {
-                        ...f.geometry,
-                        coordinates: transformCoords(f.geometry.coordinates)
-                    } : null
-                }))
+                features: geojson.features
+                    .filter(f => f && f.geometry && f.geometry.coordinates)
+                    .map(f => ({
+                        ...f,
+                        geometry: {
+                            ...f.geometry,
+                            coordinates: transformCoords(f.geometry.coordinates)
+                        }
+                    }))
             };
         }
 
@@ -334,9 +318,9 @@
             } else if (level === 'dist') {
                 name = p.NAME_1 || p.NAME_2 || p.name || "";
             } else if (level === 'prov34') {
-                name = p.ten_tinh || p.Ten_Tinh || p.TEN_TINH || p.name || p.Name || p.NAME_1 || p.province_name || p.title || "";
+                name = p.name || p.ten_tinh || p.Ten_Tinh || p.TEN_TINH || p.Name || p.NAME_1 || "";
             } else if (level === 'commune34') {
-                name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || p.commune_name || p.ward_name || p.title || "";
+                name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || "";
             }
 
             if (!name) {
@@ -545,7 +529,7 @@
             else if (data.type !== 'FeatureCollection' && Array.isArray(data.features)) {
                 geo = { type: 'FeatureCollection', features: data.features };
             }
-            return autoProjectGeoJSON(geo);
+            return convertHighchartsGeoJSON(geo);
         }
 
         function loadCommuneProvince(slug) {
