@@ -95,9 +95,19 @@
         }
         .dl-btn:hover { background: #dbeafe; border-color: #93c5fd; }
 
-        /* Thanh chọn màu ngang */
+        /* Thanh chọn màu + hiển thị mã Hex */
         .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-        .color-row input[type="color"] { height: 32px; padding: 2px; cursor: pointer; }
+        .color-picker-wrap { display: flex; align-items: center; gap: 4px; }
+        .color-picker-wrap input[type="color"] { width: 34px; height: 30px; padding: 2px; cursor: pointer; flex-shrink: 0; }
+        .color-picker-wrap input[type="text"].hex-input {
+            width: 100%; height: 30px; padding: 4px 6px; font-size: 11px;
+            font-family: monospace; text-transform: uppercase; color: #1e293b;
+        }
+        .copy-hex-btn {
+            height: 30px; padding: 0 6px; border: 1px solid #cbd5e1; background: #f8fafc;
+            border-radius: 5px; cursor: pointer; font-size: 11px; flex-shrink: 0;
+        }
+        .copy-hex-btn:hover { background: #e2e8f0; }
 
         /* Nút chọn chế độ ghim / tô màu */
         .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 10px; }
@@ -239,30 +249,37 @@
         </div>
 
         <hr>
-
-        <!-- 3. TÔ MÀU LIVE BẰNG COPY/DÁN HOẶC GÕ -->
+<!-- 3. TÔ MÀU LIVE BẰNG COPY/DÁN HOẶC GÕ -->
         <div class="section-title">🖌️ Tô Màu Vùng Tự Động (Live)</div>
         <div class="color-row">
             <div>
                 <label style="font-size:11px;font-weight:600;color:#475569;display:block;margin-bottom:4px;">Màu tô vùng</label>
-                <input type="color" id="fillColor" value="#3b82f6">
+                <div class="color-picker-wrap">
+                    <input type="color" id="fillColor" value="#3b82f6">
+                    <input type="text" id="fillColorHex" class="hex-input" value="#3B82F6" maxlength="7">
+                    <button type="button" class="copy-hex-btn" onclick="copyHex('fillColorHex', this)" title="Copy mã màu">📋</button>
+                </div>
             </div>
             <div>
                 <label style="font-size:11px;font-weight:600;color:#475569;display:block;margin-bottom:4px;">Màu ranh giới</label>
-                <input type="color" id="borderColorInput" value="#64748b">
+                <div class="color-picker-wrap">
+                    <input type="color" id="borderColorInput" value="#64748b">
+                    <input type="text" id="borderColorHex" class="hex-input" value="#64748B" maxlength="7">
+                    <button type="button" class="copy-hex-btn" onclick="copyHex('borderColorHex', this)" title="Copy mã màu">📋</button>
+                </div>
             </div>
         </div>
 
         <div class="tool-group">
-            <label>Copy dán cột tên hoặc gõ trực tiếp (mỗi dòng 1 tên)</label>
-            <textarea id="liveColorInput" placeholder="Ví dụ:&#10;Hà Nội&#10;Đà Nẵng&#10;TP. Hồ Chí Minh"></textarea>
+            <label>Copy dán cột tên hoặc gõ kèm mã màu (mỗi dòng 1 tên)</label>
+            <textarea id="liveColorInput" placeholder="Ví dụ:&#10;Hà Nội #EF4444&#10;Đà Nẵng #10B981&#10;TP. Hồ Chí Minh"></textarea>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="helper-note">Tự động tô ngay khi dán/gõ</span>
+                <span class="helper-note">Tên + dấu cách + #MãHex (bỏ trống lấy màu ô trên)</span>
                 <button type="button" class="small-clear-btn" id="clearColorsBtn">Xóa màu</button>
             </div>
             <div id="liveColorStatus" class="status-badge"></div>
         </div>
-
+       
         <hr>
 
         <!-- 4. GHIM NPP & KEY CUSTOMER (THỦ CÔNG + TỰ ĐỘNG) -->
@@ -503,13 +520,46 @@
         };
 
         // Màu sắc live
+        const fillColorHex = document.getElementById('fillColorHex');
+        const borderColorHex = document.getElementById('borderColorHex');
+
+        window.copyHex = function(inputId, btn) {
+            const val = document.getElementById(inputId).value;
+            navigator.clipboard.writeText(val).then(() => {
+                const oldText = btn.textContent;
+                btn.textContent = '✓';
+                setTimeout(() => { btn.textContent = oldText; }, 900);
+            });
+        };
+
         fillColor.addEventListener('input', (e) => {
             currentFillColor = e.target.value;
+            fillColorHex.value = currentFillColor.toUpperCase();
             applyLiveColoring();
         });
+
+        fillColorHex.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                currentFillColor = val;
+                fillColor.value = val;
+                applyLiveColoring();
+            }
+        });
+
         borderColorInput.addEventListener('input', (e) => {
             currentBorderColor = e.target.value;
+            borderColorHex.value = currentBorderColor.toUpperCase();
             updateMapBorderColors();
+        });
+
+        borderColorHex.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                currentBorderColor = val;
+                borderColorInput.value = val;
+                updateMapBorderColors();
+            }
         });
 
         // Chuẩn hóa chuỗi để so khớp tên vùng
@@ -1000,13 +1050,22 @@
             const colorMap = {};
             const entries = [];
             lines.forEach(line => {
-                // Hỗ trợ cả 1 cột tên hoặc dán 2 cột từ Excel (Tên [Tab] Loại)
-                const parts = line.split('\t');
-                const rawName = parts[0].trim();
-                const typePart = (parts[1] || '').toLowerCase().replace(/[\s_\-\.]/g, '');
+                let rawName = line;
                 let color = currentFillColor;
-                if (typePart.includes('distributor') || typePart.includes('npp') || typePart === 'dis') color = '#002561';
-                else if (typePart.includes('keycustomer') || typePart === 'kc' || typePart === 'key') color = '#ea7f1a';
+
+                // Ưu tiên 1: Bắt mã Hex ở cuối dòng (VD: "Hà Nội #FF5733")
+                const hexMatch = line.match(/^(.+?)[\s\t]+(#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?)$/);
+                if (hexMatch) {
+                    rawName = hexMatch[1].trim();
+                    color = hexMatch[2];
+                } else {
+                    // Ưu tiên 2: Dán 2 cột từ Excel (Tên [Tab] Loại)
+                    const parts = line.split('\t');
+                    rawName = parts[0].trim();
+                    const typePart = (parts[1] || '').toLowerCase().replace(/[\s_\-\.]/g, '');
+                    if (typePart.includes('distributor') || typePart.includes('npp') || typePart === 'dis') color = '#002561';
+                    else if (typePart.includes('keycustomer') || typePart === 'kc' || typePart === 'key') color = '#ea7f1a';
+                }
 
                 const key = getMatchKey(rawName);
                 if (key) {
