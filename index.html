@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Công Cụ Bản Đồ</title>
+    <title>Công Cụ Bản Đồ Việt Nam</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -25,7 +25,7 @@
             backdrop-filter: blur(5px);
             max-height: 90vh; overflow-y: auto;
         }
-        .toolbox h2 { font-size: 16px; color: #1e3a8a; margin: 0 0 16px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;}
+        .toolbox h2 { font-size: 16px; color: #1e3a8a; margin: 0 0 16px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
         
         .tool-group { margin-bottom: 16px; }
         .tool-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
@@ -44,7 +44,7 @@
         .excel-upload-wrapper input[type="file"] { display: none; }
         .excel-note { font-size: 10px; color: #64748b; margin-top: 6px; line-height: 1.4; }
 
-        /* KHUNG BÁO CÁO LỖI (MỤC KHÔNG KHỚP) */
+        /* Khung báo cáo lỗi */
         .unmatched-report {
             display: none; margin-top: 10px; padding: 10px;
             background-color: #fef2f2; border: 1px solid #fca5a5;
@@ -118,13 +118,15 @@
         <div class="tool-group">
             <label>Lớp ranh giới bản đồ</label>
             <select id="layerSelect">
-                <option value="prov">Cấp Tỉnh / Thành Phố</option>
-                <option value="dist">Cấp Quận / Huyện</option>
+                <option value="prov34">Cấp Tỉnh / TP (Mới - 34 tỉnh)</option>
+                <option value="commune34">Cấp Xã / Phường theo Tỉnh (Mới)</option>
+                <option value="prov">Cấp Tỉnh / TP (Cũ - 63 tỉnh)</option>
+                <option value="dist">Cấp Quận / Huyện (Cũ)</option>
             </select>
         </div>
 
         <div class="tool-group">
-            <label>Lọc hiển thị theo Tỉnh / Thành Phố</label>
+            <label id="provinceFilterLabel">Lọc hiển thị theo Tỉnh / Thành Phố</label>
             <select id="provinceFilter">
                 <option value="ALL">-- Hiển thị tất cả --</option>
             </select>
@@ -157,12 +159,12 @@
                 <label for="excelFile">Tải lên file Excel (.xlsx)</label>
                 <input type="file" id="excelFile" accept=".xlsx, .xls, .csv">
                 <div class="excel-note">
-                    Cột C: Tỉnh/TP/Huyện | Cột D: Loại<br>
+                    Cột C: Tỉnh/TP/Huyện/Xã | Cột D: Loại<br>
                     (Distributor -> #002561 | Key customer -> #ea7f1a)
                 </div>
             </div>
             
-            <button class="export-btn blue" id="downloadNamesBtn" title="Tải file Excel chứa danh sách các tên vùng khớp 100% với bản đồ">
+            <button class="export-btn blue" id="downloadNamesBtn" title="Tải file Excel chứa danh sách các tên vùng khớp 100% với bản đồ đang mở">
                 📥 Tải File Tên Chuẩn (Excel)
             </button>
 
@@ -183,7 +185,7 @@
             <label class="switch"><input type="checkbox" id="toggleLabelProv"><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-            <span>Hiện nhãn Quận/Huyện</span>
+            <span>Hiện nhãn Quận/Huyện / Xã/Phường</span>
             <label class="switch"><input type="checkbox" id="toggleLabelDist"><span class="slider"></span></label>
         </div>
         
@@ -191,6 +193,48 @@
     </div>
 
     <script>
+        // Đường dẫn tương đối chuẩn cho GitHub Pages (phân biệt chữ hoa/thường)
+        const MAP_34_BASE_PATH = './vietnam-map-34-provinces-main/src/core/assets';
+        const GADM_PROV_PATH = './gadm41_VNM_1.kml';
+        const GADM_DIST_PATH = './gadm41_VNM_2.json';
+
+        const PROVINCES_34 = [
+            { slug: 'an-giang', name: 'An Giang' },
+            { slug: 'bac-ninh', name: 'Bắc Ninh' },
+            { slug: 'ca-mau', name: 'Cà Mau' },
+            { slug: 'can-tho', name: 'Cần Thơ' },
+            { slug: 'cao-bang', name: 'Cao Bằng' },
+            { slug: 'da-nang', name: 'Đà Nẵng' },
+            { slug: 'dak-lak', name: 'Đắk Lắk' },
+            { slug: 'dien-bien', name: 'Điện Biên' },
+            { slug: 'dong-nai', name: 'Đồng Nai' },
+            { slug: 'dong-thap', name: 'Đồng Tháp' },
+            { slug: 'gia-lai', name: 'Gia Lai' },
+            { slug: 'ha-noi', name: 'Hà Nội' },
+            { slug: 'ha-tinh', name: 'Hà Tĩnh' },
+            { slug: 'hai-phong', name: 'Hải Phòng' },
+            { slug: 'ho-chi-minh', name: 'TP. Hồ Chí Minh' },
+            { slug: 'hue', name: 'Huế' },
+            { slug: 'hung-yen', name: 'Hưng Yên' },
+            { slug: 'khanh-hoa', name: 'Khánh Hòa' },
+            { slug: 'lai-chau', name: 'Lai Châu' },
+            { slug: 'lam-dong', name: 'Lâm Đồng' },
+            { slug: 'lang-son', name: 'Lạng Sơn' },
+            { slug: 'lao-cai', name: 'Lào Cai' },
+            { slug: 'nghe-an', name: 'Nghệ An' },
+            { slug: 'ninh-binh', name: 'Ninh Bình' },
+            { slug: 'phu-tho', name: 'Phú Thọ' },
+            { slug: 'quang-ngai', name: 'Quảng Ngãi' },
+            { slug: 'quang-ninh', name: 'Quảng Ninh' },
+            { slug: 'quang-tri', name: 'Quảng Trị' },
+            { slug: 'son-la', name: 'Sơn La' },
+            { slug: 'tay-ninh', name: 'Tây Ninh' },
+            { slug: 'thai-nguyen', name: 'Thái Nguyên' },
+            { slug: 'thanh-hoa', name: 'Thanh Hóa' },
+            { slug: 'tuyen-quang', name: 'Tuyên Quang' },
+            { slug: 'vinh-long', name: 'Vĩnh Long' }
+        ];
+
         const map = L.map('map', { 
             zoomControl: false, 
             preferCanvas: true,
@@ -202,6 +246,7 @@
 
         const layerSelect = document.getElementById('layerSelect');
         const provinceFilter = document.getElementById('provinceFilter');
+        const provinceFilterLabel = document.getElementById('provinceFilterLabel');
         const actionSelect = document.getElementById('actionSelect');
         const colorPickerGroup = document.getElementById('colorPickerGroup');
         const borderColorPickerGroup = document.getElementById('borderColorPickerGroup');
@@ -234,36 +279,68 @@
         });
 
         function extractRegionName(feature, level) {
-            const props = feature.properties;
-            if (!props) return "";
+            const p = feature && feature.properties ? feature.properties : {};
             let name = "";
+
             if (level === 'prov') {
-                name = props.GID_0 || props.COUNTRY || props.name || "";
-            } else {
-                name = props.NAME_1 || props.name || "";
+                name = p.GID_0 || p.COUNTRY || p.name || "";
+            } else if (level === 'dist') {
+                name = p.NAME_1 || p.NAME_2 || p.name || "";
+            } else if (level === 'prov34') {
+                name = p.ten_tinh || p.Ten_Tinh || p.TEN_TINH || p.name || p.Name || p.NAME_1 || p.province_name || p.title || "";
+            } else if (level === 'commune34') {
+                name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || p.commune_name || p.ward_name || p.title || "";
             }
+
+            if (!name) {
+                for (const key of Object.keys(p)) {
+                    const val = p[key];
+                    if (typeof val === 'string' && val.trim() && !/^(VN|vn|hc-|gid|id)/i.test(key)) {
+                        name = val;
+                        break;
+                    }
+                }
+            }
+
+            name = String(name).trim();
             if (name === "NA" || name === "NaN" || name === "null" || name === "undefined") return "";
-            return name.trim();
+            return name;
         }
 
-        // Hàm trích xuất tên Tỉnh/Thành phố chuẩn để phục vụ bộ lọc
         function getProvNameForFilter(feature, level) {
-            const p = feature.properties;
-            if (!p) return "";
+            const p = feature && feature.properties ? feature.properties : {};
             if (level === 'prov') {
                 return (p.GID_0 || p.COUNTRY || p.name || p.NAME_1 || "").trim();
-            } else {
-                // Ở cấp Quận/Huyện, tên Tỉnh thường lưu ở COUNTRY hoặc GID_0 (dựa theo logic trích xuất của bạn)
+            } else if (level === 'dist') {
                 return (p.COUNTRY || p.GID_0 || p.NAME_1 || "").trim();
+            } else if (level === 'prov34') {
+                return extractRegionName(feature, 'prov34');
             }
+            return "";
         }
 
-        // Đổ dữ liệu Tỉnh/Thành vào Select Option
         function populateProvinceFilter() {
+            const level = layerSelect.value;
+
+            if (level === 'commune34') {
+                provinceFilterLabel.innerText = 'Chọn Tỉnh / TP để xem cấp Xã / Phường';
+                let currentVal = provinceFilter.value;
+                provinceFilter.innerHTML = '';
+                PROVINCES_34.forEach(p => {
+                    let opt = document.createElement('option');
+                    opt.value = p.slug;
+                    opt.innerText = p.name;
+                    provinceFilter.appendChild(opt);
+                });
+                provinceFilter.value = PROVINCES_34.some(p => p.slug === currentVal) ? currentVal : 'ho-chi-minh';
+                return;
+            }
+
+            provinceFilterLabel.innerText = 'Lọc hiển thị theo Tỉnh / Thành Phố';
             let provSet = new Set();
             if (currentGeoLayer) {
                 currentGeoLayer.eachLayer(function(layer) {
-                    let provName = getProvNameForFilter(layer.feature, layerSelect.value);
+                    let provName = getProvNameForFilter(layer.feature, level);
                     if (provName && provName !== "NA") provSet.add(provName);
                 });
             }
@@ -271,32 +348,32 @@
             let currentVal = provinceFilter.value;
             provinceFilter.innerHTML = '<option value="ALL">-- Hiển thị tất cả --</option>';
             
-            Array.from(provSet).sort().forEach(prov => {
+            Array.from(provSet).sort((a, b) => a.localeCompare(b, 'vi')).forEach(prov => {
                 let opt = document.createElement('option');
                 opt.value = prov;
                 opt.innerText = prov;
                 provinceFilter.appendChild(opt);
             });
 
-            // Giữ nguyên tỉnh đang lọc nếu chuyển đổi lớp bản đồ
-            if (Array.from(provinceFilter.options).some(opt => opt.value === currentVal)) {
-                provinceFilter.value = currentVal;
-            } else {
-                provinceFilter.value = "ALL";
-            }
+            provinceFilter.value = Array.from(provinceFilter.options).some(opt => opt.value === currentVal) ? currentVal : "ALL";
         }
 
-        // Logic xử lý ẩn/hiện vùng theo bộ lọc
         function applyProvinceFilter() {
+            const level = layerSelect.value;
+
+            if (level === 'commune34') {
+                loadCommuneProvince(provinceFilter.value);
+                return;
+            }
+
             const selectedProv = provinceFilter.value;
             if (!currentGeoLayer) return;
 
             currentGeoLayer.eachLayer(function(layer) {
-                const provName = getProvNameForFilter(layer.feature, layerSelect.value);
+                const provName = getProvNameForFilter(layer.feature, level);
                 
                 if (selectedProv === "ALL" || provName === selectedProv) {
                     layer.options.isHidden = false;
-                    // Hiển thị lại layer với style tiêu chuẩn
                     layer.setStyle({ 
                         stroke: true, 
                         color: currentBorderColor, 
@@ -305,33 +382,31 @@
                         fillColor: layer.options.fillColor || "#f1f5f9", 
                         fillOpacity: layer.options.fillColor ? 0.8 : 0.5 
                     });
-                    if (layer._path) layer._path.style.pointerEvents = 'auto'; // Cho phép click lại
-                    applyLabelVisibility(layer.feature, layer); // Kích hoạt lại nhãn
+                    if (layer._path) layer._path.style.pointerEvents = 'auto';
+                    applyLabelVisibility(layer.feature, layer);
                 } else {
                     layer.options.isHidden = true;
-                    // Xoá nét vẽ & fill để ẩn hoàn toàn layer này
                     layer.setStyle({ stroke: false, fill: false });
-                    layer.unbindTooltip(); // Gỡ nhãn
-                    if (layer._path) layer._path.style.pointerEvents = 'none'; // Chặn click vào layer tàng hình
+                    layer.unbindTooltip();
+                    if (layer._path) layer._path.style.pointerEvents = 'none';
                 }
             });
         }
 
-        // Lắng nghe sự kiện thay đổi trên bộ lọc Tỉnh/Thành
         provinceFilter.addEventListener('change', applyProvinceFilter);
 
         function getMatchKey(str) {
             if (!str) return "";
-            let n = str.toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
-            n = n.replace(/^tinh\s+/, "").replace(/^thanh pho\s+/, "").replace(/^tp\s+/, "");
-            if (n.includes("ho chi minh") || n.includes("hcm")) n = "hochiminh";
+            let n = str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+            n = n.replace(/^(tinh|thanh pho|tp\.?|quan|huyen|thi xa|xa|phuong|thi tran)\s+/, "");
+            if (n.includes("ho chi minh") || n === "hcm") n = "hochiminh";
             if (n.includes("ba ria") && n.includes("vung tau")) n = "bariavungtau";
-            if (n.includes("thua thien hue")) n = "thuathienhue";
+            if (n.includes("thua thien hue")) n = "hue";
             return n.replace(/[^a-z0-9]/g, "");
         }
 
         function applyFeatureStyle(layer, isSelectedForColoring = false) {
-            if (layer.options.isHidden) return; // Không đổi màu nếu layer đang bị ẩn bởi bộ lọc
+            if (layer.options.isHidden) return;
             layer.setStyle({
                 color: currentBorderColor, 
                 weight: 1.5, 
@@ -345,7 +420,7 @@
             applyLabelVisibility(feature, layer);
 
             layer.on('click', function(e) {
-                if (layer.options.isHidden) return; // Chặn sự kiện click nếu vùng bị ẩn
+                if (layer.options.isHidden) return;
                 
                 const action = actionSelect.value;
                 if (action === 'color') {
@@ -375,20 +450,23 @@
         }
 
         function applyLabelVisibility(feature, layer) {
-            if (layer.options.isHidden) return; // Không gán nhãn nếu layer đang ẩn
+            if (layer.options.isHidden) return;
 
             const level = layerSelect.value;
             const regionName = extractRegionName(feature, level);
             layer.unbindTooltip();
             
-            if ((level === 'prov' && toggleLabelProv.checked) || (level === 'dist' && toggleLabelDist.checked)) {
+            const isProvLevel = (level === 'prov' || level === 'prov34');
+            const isSubLevel = (level === 'dist' || level === 'commune34');
+
+            if ((isProvLevel && toggleLabelProv.checked) || (isSubLevel && toggleLabelDist.checked)) {
                 if (regionName) {
                     let offset = [0, 0];
-                    if (level === 'prov') {
+                    if (isProvLevel) {
                         let checkName = regionName.toLowerCase();
-                        if (checkName.includes("kien giang")) offset = [40, -30];   
-                        else if (checkName.includes("hai phong")) offset = [-35, -15]; 
-                        else if (checkName.includes("quang ninh")) offset = [-20, -5]; 
+                        if (checkName.includes("kien giang") || checkName.includes("kiên giang")) offset = [40, -30];   
+                        else if (checkName.includes("hai phong") || checkName.includes("hải phòng")) offset = [-35, -15]; 
+                        else if (checkName.includes("quang ninh") || checkName.includes("quảng ninh")) offset = [-20, -5]; 
                     }
                     layer.bindTooltip(regionName, { permanent: true, direction: 'center', className: 'map-label', offset: offset });
                 }
@@ -406,50 +484,162 @@
         toggleLabelProv.addEventListener('change', refreshLabels);
         toggleLabelDist.addEventListener('change', refreshLabels);
 
+        function normalizeGeoJSON(data) {
+            if (!data) return null;
+            if (data.type === 'FeatureCollection' || data.type === 'Feature') return data;
+            if (data.geojson && data.geojson.type === 'FeatureCollection') return data.geojson;
+            if (Array.isArray(data.features)) return { type: 'FeatureCollection', features: data.features };
+            return data;
+        }
+
+        function loadCommuneProvince(slug) {
+            if (!slug) return;
+            unmatchedReport.style.display = 'none';
+            if (currentGeoLayer) map.removeLayer(currentGeoLayer);
+            loader.style.display = 'block';
+            loader.innerText = 'Đang tải bản đồ cấp Xã/Phường...';
+
+            fetch(`${MAP_34_BASE_PATH}/provinces/${slug}.json`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then(raw => {
+                    const data = normalizeGeoJSON(raw);
+                    currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
+                    if (currentGeoLayer.getBounds && currentGeoLayer.getBounds().isValid()) {
+                        map.fitBounds(currentGeoLayer.getBounds(), { padding: [20, 20] });
+                    }
+                    loader.style.display = 'none';
+                    updateMapBorderColors();
+                    refreshLabels();
+                })
+                .catch(err => {
+                    alert(`Không thể tải file ${MAP_34_BASE_PATH}/provinces/${slug}.json.\nKiểm tra lại file đã được đẩy lên GitHub đúng thư mục chưa.`);
+                    console.error(err);
+                    loader.style.display = 'none';
+                });
+        }
+
         function loadMapLayer(type) {
             unmatchedReport.style.display = 'none'; 
             if (currentGeoLayer) map.removeLayer(currentGeoLayer);
             loader.style.display = 'block';
+            loader.innerText = 'Đang tải dữ liệu bản đồ...';
 
-            if (type === 'prov') {
-                currentGeoLayer = omnivore.kml('gadm41_VNM_1.kml')
-                    .on('ready', function() {
-                        this.eachLayer(function(layer) { setupFeature(layer.feature, layer); });
-                        loader.style.display = 'none';
-                        populateProvinceFilter(); // Chạy hàm gom Tỉnh/Thành
-                        applyProvinceFilter();    // Áp dụng lọc ngay lập tức
-                        updateMapBorderColors();
-                        refreshLabels();
+            if (type === 'prov34') {
+                fetch(`${MAP_34_BASE_PATH}/vn-all.geo.json`)
+                    .then(res => {
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        return res.json();
                     })
-                    .on('error', function() {
-                        alert('Không tìm thấy gadm41_VNM_1.kml. Vui lòng đảm bảo file nằm cùng thư mục.');
-                        loader.style.display = 'none';
-                    })
-                    .addTo(map);
-            } else {
-                fetch('gadm41_VNM_2.json')
-                    .then(res => res.json())
-                    .then(data => {
+                    .then(raw => {
+                        const data = normalizeGeoJSON(raw);
                         currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
+                        if (currentGeoLayer.getBounds && currentGeoLayer.getBounds().isValid()) {
+                            map.fitBounds(currentGeoLayer.getBounds(), { padding: [20, 20] });
+                        }
                         loader.style.display = 'none';
-                        populateProvinceFilter(); // Chạy hàm gom Tỉnh/Thành
-                        applyProvinceFilter();    // Áp dụng lọc ngay lập tức
+                        populateProvinceFilter();
+                        applyProvinceFilter();
                         updateMapBorderColors();
                         refreshLabels();
                     })
                     .catch(err => {
-                        alert('Không tìm thấy gadm41_VNM_2.json. Vui lòng đảm bảo file nằm cùng thư mục.');
+                        alert(`Không tìm thấy ${MAP_34_BASE_PATH}/vn-all.geo.json.\nKiểm tra lại thư mục vietnam-map-34-provinces-main trên GitHub.`);
+                        console.error(err);
+                        loader.style.display = 'none';
+                    });
+            } else if (type === 'commune34') {
+                populateProvinceFilter();
+                loadCommuneProvince(provinceFilter.value);
+            } else if (type === 'prov') {
+                map.setView([16.047, 105.804], 6);
+                currentGeoLayer = omnivore.kml(GADM_PROV_PATH)
+                    .on('ready', function() {
+                        this.eachLayer(function(layer) { setupFeature(layer.feature, layer); });
+                        loader.style.display = 'none';
+                        populateProvinceFilter();
+                        applyProvinceFilter();
+                        updateMapBorderColors();
+                        refreshLabels();
+                    })
+                    .on('error', function() {
+                        alert('Không tìm thấy gadm41_VNM_1.kml trên server.');
+                        loader.style.display = 'none';
+                    })
+                    .addTo(map);
+            } else {
+                map.setView([16.047, 105.804], 6);
+                fetch(GADM_DIST_PATH)
+                    .then(res => {
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        return res.json();
+                    })
+                    .then(data => {
+                        currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
+                        loader.style.display = 'none';
+                        populateProvinceFilter();
+                        applyProvinceFilter();
+                        updateMapBorderColors();
+                        refreshLabels();
+                    })
+                    .catch(err => {
+                        alert('Không tìm thấy gadm41_VNM_2.json trên server.');
+                        console.error(err);
                         loader.style.display = 'none';
                     });
             }
         }
 
-        // --- TẢI FILE EXCEL DANH SÁCH TÊN CHUẨN TỪ BẢN ĐỒ ---
+        // --- TẢI FILE EXCEL DANH SÁCH TÊN CHUẨN ---
         downloadNamesBtn.addEventListener('click', function() {
+            const level = layerSelect.value;
             loader.style.display = 'block';
             loader.innerText = 'Đang trích xuất dữ liệu bản đồ...';
+
+            if (level === 'prov34' || level === 'commune34') {
+                if (!currentGeoLayer) {
+                    alert('Chưa có dữ liệu bản đồ để xuất.');
+                    loader.style.display = 'none';
+                    return;
+                }
+
+                let rows = [];
+                let seen = new Set();
+                const currentProvLabel = level === 'commune34'
+                    ? (PROVINCES_34.find(p => p.slug === provinceFilter.value)?.name || provinceFilter.value)
+                    : '';
+
+                currentGeoLayer.eachLayer(layer => {
+                    if (!layer.feature) return;
+                    const name = extractRegionName(layer.feature, level);
+                    if (name && !seen.has(name)) {
+                        seen.add(name);
+                        rows.push({
+                            "Phân Loại": level === 'prov34' ? "Tỉnh / Thành Phố (34 tỉnh)" : "Xã / Phường (Mới)",
+                            "Tỉnh Trực Thuộc": currentProvLabel,
+                            "TÊN CHUẨN (Copy vào Cột C)": name
+                        });
+                    }
+                });
+
+                rows.sort((a, b) => a["TÊN CHUẨN (Copy vào Cột C)"].localeCompare(b["TÊN CHUẨN (Copy vào Cột C)"], 'vi'));
+
+                const ws = XLSX.utils.json_to_sheet(rows);
+                ws['!cols'] = [{ wch: 26 }, { wch: 25 }, { wch: 35 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Tên Chuẩn Bản Đồ");
+
+                const fileName = level === 'prov34'
+                    ? "Danh_Sach_34_Tinh_Moi.xlsx"
+                    : `Danh_Sach_Xa_Phuong_${provinceFilter.value}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                loader.style.display = 'none';
+                return;
+            }
             
-            fetch('gadm41_VNM_2.json')
+            fetch(GADM_DIST_PATH)
                 .then(res => res.json())
                 .then(data => {
                     let mapDataList = [];
@@ -489,7 +679,7 @@
                     loader.style.display = 'none';
                 })
                 .catch(err => {
-                    alert('Lỗi khi đọc file gadm41_VNM_2.json để lấy dữ liệu. Đảm bảo file có sẵn trong thư mục.');
+                    alert('Lỗi khi đọc file gadm41_VNM_2.json để lấy dữ liệu.');
                     loader.style.display = 'none';
                 });
         });
@@ -508,7 +698,6 @@
                 const data = new Uint8Array(evt.target.result);
                 const workbook = XLSX.read(data, {type: 'array'});
                 const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                
                 const rows = XLSX.utils.sheet_to_json(firstSheet, {header: "A"}); 
 
                 let colorMapping = {}; 
@@ -527,8 +716,7 @@
                         let finalColor = null;
                         if (typeStr.includes("distributor") || typeStr.includes("npp") || typeStr.includes("nhaphanphoi")) {
                             finalColor = "#002561"; 
-                        } 
-                        else if (typeStr.includes("keycustomer") || typeStr.includes("kc") || typeStr.includes("khachhang")) {
+                        } else if (typeStr.includes("keycustomer") || typeStr.includes("kc") || typeStr.includes("khachhang")) {
                             finalColor = "#ea7f1a"; 
                         }
 
@@ -547,18 +735,27 @@
                     currentGeoLayer.eachLayer(function(layer) {
                         if (layer.feature && layer.feature.properties) {
                             const props = layer.feature.properties;
-                            
                             let possibleKeys = [];
+
+                            const extracted = extractRegionName(layer.feature, level);
+                            if (extracted) possibleKeys.push(getMatchKey(extracted));
+
                             if (level === 'prov') {
                                 if (props.GID_0) possibleKeys.push(getMatchKey(props.GID_0));
                                 if (props.COUNTRY) possibleKeys.push(getMatchKey(props.COUNTRY));
                                 if (props.NAME_1) possibleKeys.push(getMatchKey(props.NAME_1));
                                 if (props.name) possibleKeys.push(getMatchKey(props.name));
-                            } else {
+                            } else if (level === 'dist') {
                                 if (props.NAME_1) possibleKeys.push(getMatchKey(props.NAME_1)); 
                                 if (props.COUNTRY) possibleKeys.push(getMatchKey(props.COUNTRY)); 
                                 if (props.GID_0) possibleKeys.push(getMatchKey(props.GID_0));
                                 if (props.name) possibleKeys.push(getMatchKey(props.name));
+                            } else {
+                                Object.values(props).forEach(val => {
+                                    if (typeof val === 'string' && val.trim()) {
+                                        possibleKeys.push(getMatchKey(val));
+                                    }
+                                });
                             }
 
                             let finalColor = null;
@@ -572,7 +769,6 @@
 
                             if (finalColor) {
                                 layer.options.fillColor = finalColor;
-                                // Nếu vùng bị ẩn, không cập nhật style hiện tại nhưng vẫn lưu options.fillColor để khi filter bật lại thì tô đúng màu.
                                 if (!layer.options.isHidden) {
                                     layer.setStyle({
                                         fillColor: finalColor,
@@ -686,8 +882,7 @@
         });
 
         layerSelect.addEventListener('change', (e) => loadMapLayer(e.target.value));
-        loadMapLayer('prov');
-
+        loadMapLayer('prov34');
     </script>
 </body>
 </html>
