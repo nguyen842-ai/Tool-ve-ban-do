@@ -15,7 +15,6 @@
         body, html { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8fafc; }
         #map { width: 100%; height: 100%; background-color: #ffffff !important; }
 
-        /* Bảng công cụ nổi */
         .toolbox {
             position: absolute; top: 20px; right: 20px; z-index: 1000;
             background: rgba(255, 255, 255, 0.95);
@@ -36,7 +35,6 @@
         
         #borderColorPickerGroup { margin-top: 10px; }
 
-        /* Nút Upload Excel */
         .excel-upload-wrapper {
             background: #f1f5f9; border: 1px dashed #94a3b8; padding: 12px; border-radius: 8px; text-align: center;
         }
@@ -44,7 +42,6 @@
         .excel-upload-wrapper input[type="file"] { display: none; }
         .excel-note { font-size: 10px; color: #64748b; margin-top: 6px; line-height: 1.4; }
 
-        /* Khung báo cáo lỗi */
         .unmatched-report {
             display: none; margin-top: 10px; padding: 10px;
             background-color: #fef2f2; border: 1px solid #fca5a5;
@@ -54,7 +51,6 @@
         .unmatched-report ul { margin: 6px 0 0 0; padding-left: 20px; }
         .unmatched-report li { margin-bottom: 4px; line-height: 1.4; }
 
-        /* Nút Xuất/Tải xuống */
         .export-btn {
             width: 100%; padding: 10px; color: white; border: none; 
             border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;
@@ -66,7 +62,6 @@
         .export-btn.blue { background: #3b82f6; margin-top: 8px; }
         .export-btn.blue:hover { background: #2563eb; }
 
-        /* Công tắc (Switch) */
         .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
         .toggle-row span { font-size: 12px; font-weight: 600; color: #334155; }
         .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
@@ -76,7 +71,6 @@
         input:checked + .slider { background-color: #2563eb; }
         input:checked + .slider:before { transform: translateX(14px); }
 
-        /* Custom Markers */
         .kc-pin {
             background: white; border: 2.5px solid #0047ab; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
@@ -96,7 +90,6 @@
         }
         .delete-btn:hover { background: #dc2626; }
 
-        /* Nhãn bản đồ mặc định */
         .map-label {
             background: transparent !important; border: none !important; box-shadow: none !important;
             font-size: 11px !important; font-weight: bold !important; color: #1e293b !important;
@@ -193,7 +186,6 @@
     </div>
 
     <script>
-        // Đường dẫn tương đối chuẩn cho GitHub Pages (phân biệt chữ hoa/thường)
         const MAP_34_BASE_PATH = './vietnam-map-34-provinces-main/src/core/assets';
         const GADM_PROV_PATH = './gadm41_VNM_1.kml';
         const GADM_DIST_PATH = './gadm41_VNM_2.json';
@@ -277,6 +269,61 @@
             colorPickerGroup.style.display = display;
             borderColorPickerGroup.style.display = display;
         });
+
+        // Tự động chuyển đổi tọa độ phẳng (Highcharts) sang tọa độ WGS84 hiển thị chuẩn trên Leaflet
+        function autoProjectGeoJSON(geojson) {
+            if (!geojson || !geojson.features) return geojson;
+
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            function scanCoords(coords) {
+                if (!Array.isArray(coords)) return;
+                if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+                    if (coords[0] < minX) minX = coords[0];
+                    if (coords[0] > maxX) maxX = coords[0];
+                    if (coords[1] < minY) minY = coords[1];
+                    if (coords[1] > maxY) maxY = coords[1];
+                } else {
+                    for (let i = 0; i < coords.length; i++) scanCoords(coords[i]);
+                }
+            }
+
+            geojson.features.forEach(f => {
+                if (f.geometry && f.geometry.coordinates) scanCoords(f.geometry.coordinates);
+            });
+
+            // Nếu đã là kinh độ/vĩ độ chuẩn (<= 180 và <= 90) thì giữ nguyên
+            if (Math.abs(maxX) <= 180 && Math.abs(minX) <= 180 && Math.abs(maxY) <= 90 && Math.abs(minY) <= 90) {
+                return geojson;
+            }
+
+            // Quy đổi tọa độ phẳng về khung Việt Nam giữ nguyên tỷ lệ không bị méo
+            const width = maxX - minX || 1;
+            const height = maxY - minY || 1;
+            const midX = (minX + maxX) / 2;
+            const midY = (minY + maxY) / 2;
+            const cosLat = Math.cos(16 * Math.PI / 180);
+            const scale = 14.5 / Math.max(height, width * cosLat);
+
+            function transformCoords(coords) {
+                if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+                    const lng = 106 + ((coords[0] - midX) * scale) / cosLat;
+                    const lat = 16 + (coords[1] - midY) * scale;
+                    return [lng, lat];
+                }
+                return coords.map(transformCoords);
+            }
+
+            return {
+                ...geojson,
+                features: geojson.features.map(f => ({
+                    ...f,
+                    geometry: f.geometry ? {
+                        ...f.geometry,
+                        coordinates: transformCoords(f.geometry.coordinates)
+                    } : null
+                }))
+            };
+        }
 
         function extractRegionName(feature, level) {
             const p = feature && feature.properties ? feature.properties : {};
@@ -369,6 +416,8 @@
             const selectedProv = provinceFilter.value;
             if (!currentGeoLayer) return;
 
+            let visibleBounds = L.latLngBounds();
+
             currentGeoLayer.eachLayer(function(layer) {
                 const provName = getProvNameForFilter(layer.feature, level);
                 
@@ -384,6 +433,7 @@
                     });
                     if (layer._path) layer._path.style.pointerEvents = 'auto';
                     applyLabelVisibility(layer.feature, layer);
+                    if (layer.getBounds) visibleBounds.extend(layer.getBounds());
                 } else {
                     layer.options.isHidden = true;
                     layer.setStyle({ stroke: false, fill: false });
@@ -391,6 +441,10 @@
                     if (layer._path) layer._path.style.pointerEvents = 'none';
                 }
             });
+
+            if (visibleBounds.isValid()) {
+                map.fitBounds(visibleBounds, { padding: [30, 30] });
+            }
         }
 
         provinceFilter.addEventListener('change', applyProvinceFilter);
@@ -486,10 +540,12 @@
 
         function normalizeGeoJSON(data) {
             if (!data) return null;
-            if (data.type === 'FeatureCollection' || data.type === 'Feature') return data;
-            if (data.geojson && data.geojson.type === 'FeatureCollection') return data.geojson;
-            if (Array.isArray(data.features)) return { type: 'FeatureCollection', features: data.features };
-            return data;
+            let geo = data;
+            if (data.geojson && data.geojson.type === 'FeatureCollection') geo = data.geojson;
+            else if (data.type !== 'FeatureCollection' && Array.isArray(data.features)) {
+                geo = { type: 'FeatureCollection', features: data.features };
+            }
+            return autoProjectGeoJSON(geo);
         }
 
         function loadCommuneProvince(slug) {
@@ -515,7 +571,7 @@
                     refreshLabels();
                 })
                 .catch(err => {
-                    alert(`Không thể tải file ${MAP_34_BASE_PATH}/provinces/${slug}.json.\nKiểm tra lại file đã được đẩy lên GitHub đúng thư mục chưa.`);
+                    alert(`Không thể tải file ${MAP_34_BASE_PATH}/provinces/${slug}.json.`);
                     console.error(err);
                     loader.style.display = 'none';
                 });
@@ -536,9 +592,6 @@
                     .then(raw => {
                         const data = normalizeGeoJSON(raw);
                         currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
-                        if (currentGeoLayer.getBounds && currentGeoLayer.getBounds().isValid()) {
-                            map.fitBounds(currentGeoLayer.getBounds(), { padding: [20, 20] });
-                        }
                         loader.style.display = 'none';
                         populateProvinceFilter();
                         applyProvinceFilter();
@@ -546,7 +599,7 @@
                         refreshLabels();
                     })
                     .catch(err => {
-                        alert(`Không tìm thấy ${MAP_34_BASE_PATH}/vn-all.geo.json.\nKiểm tra lại thư mục vietnam-map-34-provinces-main trên GitHub.`);
+                        alert(`Không tìm thấy ${MAP_34_BASE_PATH}/vn-all.geo.json.`);
                         console.error(err);
                         loader.style.display = 'none';
                     });
