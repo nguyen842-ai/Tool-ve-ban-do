@@ -9,6 +9,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -228,6 +229,44 @@
             { slug: 'vinh-long', name: 'Vĩnh Long' }
         ];
 
+        // Bảng ánh xạ 63 tỉnh cũ -> 34 tỉnh mới (chuẩn hóa không dấu)
+        const MERGE_MAP_63_TO_34 = {
+            'angiang': 'An Giang', 'kiengiang': 'An Giang',
+            'bacninh': 'Bắc Ninh', 'bacgiang': 'Bắc Ninh',
+            'camau': 'Cà Mau', 'baclieu': 'Cà Mau',
+            'cantho': 'Cần Thơ', 'soctrang': 'Cần Thơ', 'haugiang': 'Cần Thơ',
+            'caobang': 'Cao Bằng',
+            'danang': 'Đà Nẵng', 'quangnam': 'Đà Nẵng',
+            'daklak': 'Đắk Lắk', 'daclac': 'Đắk Lắk', 'phuyen': 'Đắk Lắk',
+            'dienbien': 'Điện Biên',
+            'dongnai': 'Đồng Nai', 'southeast': 'Đồng Nai', 'binhphuoc': 'Đồng Nai',
+            'dongthap': 'Đồng Tháp', 'tiengiang': 'Đồng Tháp',
+            'gialai': 'Gia Lai', 'binhdinh': 'Gia Lai',
+            'hanoi': 'Hà Nội',
+            'hatinh': 'Hà Tĩnh',
+            'haiphong': 'Hải Phòng', 'haiduong': 'Hải Phòng',
+            'hochiminh': 'TP. Hồ Chí Minh', 'hochiminhcity': 'TP. Hồ Chí Minh', 'binhduong': 'TP. Hồ Chí Minh', 'bariavungtau': 'TP. Hồ Chí Minh',
+            'hue': 'Huế', 'thuathienhue': 'Huế',
+            'hungyen': 'Hưng Yên', 'thaibinh': 'Hưng Yên',
+            'khanhhoa': 'Khánh Hòa', 'ninhthuan': 'Khánh Hòa',
+            'laichau': 'Lai Châu',
+            'lamdong': 'Lâm Đồng', 'daknong': 'Lâm Đồng', 'dacnong': 'Lâm Đồng', 'binhthuan': 'Lâm Đồng',
+            'langson': 'Lạng Sơn',
+            'laocai': 'Lào Cai', 'yenbai': 'Lào Cai',
+            'nghean': 'Nghệ An',
+            'ninhbinh': 'Ninh Bình', 'hanam': 'Ninh Bình', 'namdinh': 'Ninh Bình',
+            'phutho': 'Phú Thọ', 'vinhphuc': 'Phú Thọ', 'hoabinh': 'Phú Thọ',
+            'quangngai': 'Quảng Ngãi', 'kontum': 'Quảng Ngãi',
+            'quangninh': 'Quảng Ninh',
+            'quangtri': 'Quảng Trị', 'quangbinh': 'Quảng Trị',
+            'sonla': 'Sơn La',
+            'tayninh': 'Tây Ninh', 'longan': 'Tây Ninh',
+            'thainguyen': 'Thái Nguyên', 'backan': 'Thái Nguyên', 'baccan': 'Thái Nguyên',
+            'thanhhoa': 'Thanh Hóa',
+            'tuyenquang': 'Tuyên Quang', 'hagiang': 'Tuyên Quang',
+            'vinhlong': 'Vĩnh Long', 'bentre': 'Vĩnh Long', 'travinh': 'Vĩnh Long'
+        };
+
         const map = L.map('map', { 
             zoomControl: false, 
             preferCanvas: true,
@@ -254,6 +293,7 @@
         const loader = document.getElementById('loader');
 
         let currentGeoLayer = null;
+        let cachedProv34GeoJSON = null;
         let markersLayer = L.layerGroup().addTo(map); 
 
         let currentFillColor = fillColor.value;
@@ -309,6 +349,50 @@
             };
         }
 
+        // Gộp 63 tỉnh cũ thành 34 tỉnh mới bằng Turf.js (xóa ranh giới nội bộ)
+        function merge63To34Provinces(geojson) {
+            const groups = {};
+
+            geojson.features.forEach(f => {
+                const p = f.properties || {};
+                const rawName = p.name || p['woe-name'] || p['alt-name'] || '';
+                const key = getMatchKey(rawName);
+                const targetName = MERGE_MAP_63_TO_34[key] || rawName;
+                if (!groups[targetName]) groups[targetName] = [];
+                groups[targetName].push(f);
+            });
+
+            const mergedFeatures = [];
+            Object.keys(groups).forEach(provName => {
+                const list = groups[provName];
+                let merged = list[0];
+
+                for (let i = 1; i < list.length; i++) {
+                    try {
+                        const res = turf.union(merged, list[i]);
+                        if (res) merged = res;
+                    } catch (e) {
+                        // Fallback: gộp tọa độ thành MultiPolygon nếu gặp lỗi hình học nhỏ
+                        const polysA = merged.geometry.type === 'Polygon' ? [merged.geometry.coordinates] : merged.geometry.coordinates;
+                        const polysB = list[i].geometry.type === 'Polygon' ? [list[i].geometry.coordinates] : list[i].geometry.coordinates;
+                        merged = {
+                            type: 'Feature',
+                            properties: merged.properties,
+                            geometry: { type: 'MultiPolygon', coordinates: polysA.concat(polysB) }
+                        };
+                    }
+                }
+
+                mergedFeatures.push({
+                    type: 'Feature',
+                    properties: { name: provName },
+                    geometry: merged.geometry
+                });
+            });
+
+            return { type: 'FeatureCollection', features: mergedFeatures };
+        }
+
         function extractRegionName(feature, level) {
             const p = feature && feature.properties ? feature.properties : {};
             let name = "";
@@ -318,7 +402,7 @@
             } else if (level === 'dist') {
                 name = p.NAME_1 || p.NAME_2 || p.name || "";
             } else if (level === 'prov34') {
-                name = p.name || p.ten_tinh || p.Ten_Tinh || p.TEN_TINH || p.Name || p.NAME_1 || "";
+                name = p.name || p.ten_tinh || "";
             } else if (level === 'commune34') {
                 name = p.ten_xa || p.Ten_Xa || p.TEN_XA || p.name || p.Name || p.NAME_3 || p.NAME_2 || "";
             }
@@ -561,6 +645,15 @@
                 });
         }
 
+        function renderProv34(data) {
+            currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
+            loader.style.display = 'none';
+            populateProvinceFilter();
+            applyProvinceFilter();
+            updateMapBorderColors();
+            refreshLabels();
+        }
+
         function loadMapLayer(type) {
             unmatchedReport.style.display = 'none'; 
             if (currentGeoLayer) map.removeLayer(currentGeoLayer);
@@ -568,19 +661,20 @@
             loader.innerText = 'Đang tải dữ liệu bản đồ...';
 
             if (type === 'prov34') {
+                if (cachedProv34GeoJSON) {
+                    renderProv34(cachedProv34GeoJSON);
+                    return;
+                }
+                loader.innerText = 'Đang gộp bản đồ 34 tỉnh mới...';
                 fetch(`${MAP_34_BASE_PATH}/vn-all.geo.json`)
                     .then(res => {
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         return res.json();
                     })
                     .then(raw => {
-                        const data = normalizeGeoJSON(raw);
-                        currentGeoLayer = L.geoJSON(data, { onEachFeature: setupFeature }).addTo(map);
-                        loader.style.display = 'none';
-                        populateProvinceFilter();
-                        applyProvinceFilter();
-                        updateMapBorderColors();
-                        refreshLabels();
+                        const wgs84Data = normalizeGeoJSON(raw);
+                        cachedProv34GeoJSON = merge63To34Provinces(wgs84Data);
+                        renderProv34(cachedProv34GeoJSON);
                     })
                     .catch(err => {
                         alert(`Không tìm thấy ${MAP_34_BASE_PATH}/vn-all.geo.json.`);
