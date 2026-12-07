@@ -349,7 +349,7 @@
             };
         }
 
-        // Gộp 63 tỉnh cũ thành 34 tỉnh mới bằng Turf.js (xóa ranh giới nội bộ)
+        // Gộp 63 tỉnh cũ thành 34 tỉnh mới bằng Turf.js (làm sạch tọa độ & xóa ranh giới nội bộ)
         function merge63To34Provinces(geojson) {
             const groups = {};
 
@@ -365,22 +365,39 @@
             const mergedFeatures = [];
             Object.keys(groups).forEach(provName => {
                 const list = groups[provName];
-                let merged = list[0];
+                let merged = turf.cleanCoords(list[0]);
 
                 for (let i = 1; i < list.length; i++) {
+                    const nextFeat = turf.cleanCoords(list[i]);
                     try {
-                        const res = turf.union(merged, list[i]);
-                        if (res) merged = res;
+                        const res = turf.union(merged, nextFeat);
+                        if (res) {
+                            merged = res;
+                            continue;
+                        }
                     } catch (e) {
-                        // Fallback: gộp tọa độ thành MultiPolygon nếu gặp lỗi hình học nhỏ
-                        const polysA = merged.geometry.type === 'Polygon' ? [merged.geometry.coordinates] : merged.geometry.coordinates;
-                        const polysB = list[i].geometry.type === 'Polygon' ? [list[i].geometry.coordinates] : list[i].geometry.coordinates;
-                        merged = {
-                            type: 'Feature',
-                            properties: merged.properties,
-                            geometry: { type: 'MultiPolygon', coordinates: polysA.concat(polysB) }
-                        };
+                        // Thử lại với buffer cực nhỏ (0.001 km) để vá các khe hở/đỉnh tự cắt
+                        try {
+                            const b1 = turf.buffer(merged, 0.001, { units: 'kilometers' });
+                            const b2 = turf.buffer(nextFeat, 0.001, { units: 'kilometers' });
+                            const res = turf.union(b1, b2);
+                            if (res) {
+                                merged = res;
+                                continue;
+                            }
+                        } catch (e2) {
+                            console.warn('Không thể union hình học cho:', provName, e2);
+                        }
                     }
+
+                    // Fallback cuối cùng nếu vẫn lỗi
+                    const polysA = merged.geometry.type === 'Polygon' ? [merged.geometry.coordinates] : merged.geometry.coordinates;
+                    const polysB = nextFeat.geometry.type === 'Polygon' ? [nextFeat.geometry.coordinates] : nextFeat.geometry.coordinates;
+                    merged = {
+                        type: 'Feature',
+                        properties: merged.properties,
+                        geometry: { type: 'MultiPolygon', coordinates: polysA.concat(polysB) }
+                    };
                 }
 
                 mergedFeatures.push({
@@ -390,6 +407,7 @@
                 });
             });
 
+            console.log(`Đã gộp thành công: ${mergedFeatures.length} tỉnh/TP`);
             return { type: 'FeatureCollection', features: mergedFeatures };
         }
 
